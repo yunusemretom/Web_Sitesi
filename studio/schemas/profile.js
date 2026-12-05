@@ -122,6 +122,17 @@ export default defineType({
       group: 'details',
       of: [{ type: 'string' }]
     }),
+    bilingual('story', 'Hikâyem (Hakkımda sayfası, paragraflar boş satırla ayrılır)', 'text'),
+    defineField({
+      name: 'languages',
+      title: 'Diller (yalnızca doğrulanmış)',
+      type: 'array',
+      group: 'details',
+      of: [{ type: 'object', fields: [
+        { name: 'name', title: 'Dil', type: 'string' },
+        { name: 'level', title: 'Seviye', type: 'string' }
+      ] }]
+    }),
     defineField({
       name: 'education',
       title: 'Eğitim bilgileri',

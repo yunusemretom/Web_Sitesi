@@ -1,70 +1,89 @@
+<%
+  const tr = locale === 'tr';
+  const list = posts || [];
+  const fmtDate = (d) => { try { return new Date(d).toLocaleDateString(tr ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return d; } };
+  const lead = list.find(p => p.featured) || list[0];
+  const rest = list.filter(p => p !== lead);
+  const categories = [...new Set(list.map(p => p.category).filter(Boolean))];
+  const postUrl = (p) => routeFor('blog', locale) + '/' + p.slug;
+  const S = tr ? {
+    title: 'Mühendislik', soft: 'günlüğü.',
+    lead: 'Projelerden, testlerden ve denemelerden öğrendiklerimi yazdığım yer: karşılaştığım problem, araştırdıklarım, denediklerim ve işe yarayanlar.',
+    featured: 'Öne çıkan yazı', read: 'Yazıyı oku', min: 'dk okuma', all: 'Tümü', search: 'Yazılarda ara', latest: 'Son yazılar',
+    empty: 'Aramanla eşleşen yazı yok.'
+  } : {
+    title: 'Engineering', soft: 'journal.',
+    lead: 'Where I write up what I learn from projects, tests and experiments: the problem, what I researched, what I tried and what worked.',
+    featured: 'Featured article', read: 'Read article', min: 'min read', all: 'All', search: 'Search articles', latest: 'Latest articles',
+    empty: 'No articles match your search.'
+  };
+%>
 <!doctype html>
 <html lang="<%= locale %>">
 <head>
-  <%- include('../partials/portfolio-head') %>
+  <%- include('../partials/v3-head') %>
   <title><%= t.nav.blog %> — Yunus Emre Tom</title>
 </head>
-<body class="portfolio-v2">
-<%- include('../partials/portfolio-nav') %>
-<main class="shell inner-page">
-  <p class="eyebrow">04 / <%= locale === 'tr' ? 'TEKNİK YAZILAR & BLOG' : 'TECHNICAL ARTICLES & BLOG' %></p>
-  <h1 class="page-title"><%= t.nav.blog %><span class="title-period">.</span></h1>
-  <p class="page-intro"><%= t.blogIntro %></p>
-
-  <% if (posts && posts.length) { %>
-    <div class="blog-grid">
-      <% posts.forEach((post, index) => { %>
-        <article class="blog-card" style="--card-i: <%= index %>">
-          <div class="blog-card-top">
-            <span class="blog-badge"><%= post.category %></span>
-            <time class="blog-date" datetime="<%= post.publishedAt %>"><%= post.publishedAt %></time>
-          </div>
-
-          <a class="blog-card-art-link" href="<%= routeFor('blog', locale) + '/' + post.slug %>" aria-label="<%= post.title %>">
-            <div class="tile-art blog-card-art">
-              <% if (post.coverImageUrl) { %>
-                <img
-                  src="<%= post.coverImageUrl %>"
-                  alt="<%= post.title %>"
-                  loading="lazy"
-                  style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:2"
-                >
-              <% } else { %>
-                <span><%= (post.tags && post.tags[0]) || post.category %></span>
-              <% } %>
-            </div>
-          </a>
-
-          <h2 class="blog-card-heading">
-            <a class="tile-title-link" href="<%= routeFor('blog', locale) + '/' + post.slug %>"><%= post.title %></a>
-          </h2>
-
-          <% if (post.excerpt) { %>
-            <p class="blog-card-excerpt"><%= post.excerpt %></p>
-          <% } %>
-
-          <% if (post.tags && post.tags.length) { %>
-            <div class="tile-tags">
-              <% post.tags.slice(0, 4).forEach(tag => { %>
-                <span><%= tag %></span>
-              <% }) %>
-            </div>
-          <% } %>
-
-          <div class="tile-bottom blog-card-bottom">
-            <span class="tile-status"><%= post.readingTime %> <%= t.minRead %></span>
-            <div class="tile-actions">
-              <a class="tile-detail-link" href="<%= routeFor('blog', locale) + '/' + post.slug %>"><%= t.readArticle %> ↗</a>
-            </div>
-          </div>
-        </article>
-      <% }) %>
+<body class="v3">
+<%- include('../partials/v3-nav') %>
+<main id="main">
+  <header class="page-head">
+    <div class="wrap">
+      <h1><%= S.title %> <span class="soft"><%= S.soft %></span></h1>
+      <p class="lead"><%= S.lead %></p>
     </div>
-  <% } else { %>
-    <p><%= t.noPosts %></p>
-  <% } %>
+  </header>
+
+  <section class="wrap" style="padding-bottom:clamp(80px,12vh,140px)">
+    <% if (lead) { %>
+      <article class="feature-post">
+        <a class="j-cover reveal-mask" href="<%= postUrl(lead) %>" aria-label="<%= lead.title %>" style="aspect-ratio:16/10">
+          <% if (lead.coverImageUrl) { %><img src="<%= lead.coverImageUrl %>" alt="" loading="lazy">
+          <% } else { %><span class="j-cover-type"><span><%= lead.category %></span><span class="j-cover-tags"><%= (lead.tags || []).slice(0, 4).join(' / ') %></span></span><% } %>
+        </a>
+        <div>
+          <p class="post-meta"><span class="accent"><%= S.featured %></span><time datetime="<%= lead.publishedAt %>"><%= fmtDate(lead.publishedAt) %></time><% if (lead.readingTime) { %><span><%= lead.readingTime %> <%= S.min %></span><% } %></p>
+          <h2><a class="link-draw" href="<%= postUrl(lead) %>"><%= lead.title %></a></h2>
+          <% if (lead.excerpt) { %><p><%= lead.excerpt %></p><% } %>
+          <div class="hero-actions"><a class="btn btn-primary" href="<%= postUrl(lead) %>"><%= S.read %></a></div>
+        </div>
+      </article>
+
+      <% if (rest.length) { %>
+        <div class="journal-bar">
+          <h2><%= S.latest %></h2>
+          <div class="journal-tools">
+            <label class="search"><span class="sr-only"><%= S.search %></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>
+              <input type="search" placeholder="<%= S.search %>" data-post-search autocomplete="off">
+            </label>
+          </div>
+        </div>
+        <% if (categories.length > 1) { %>
+          <div class="filters" role="group" aria-label="<%= tr ? 'Kategoriye göre filtrele' : 'Filter by category' %>">
+            <button class="filter" type="button" data-filter="all" aria-pressed="true"><%= S.all %></button>
+            <% categories.forEach(c => { %><button class="filter" type="button" data-filter="<%= c %>" aria-pressed="false"><%= c %></button><% }) %>
+          </div>
+        <% } %>
+        <div class="notes" data-filter-list>
+          <% rest.forEach(post => { %>
+            <a class="note" href="<%= postUrl(post) %>" data-filter-item data-cat="<%= post.category %>" data-search="<%= [post.title, post.excerpt, (post.tags || []).join(' '), post.category].join(' ').toLocaleLowerCase(locale) %>">
+              <time datetime="<%= post.publishedAt %>"><%= fmtDate(post.publishedAt) %></time>
+              <div>
+                <h3><span class="link-draw"><%= post.title %></span></h3>
+                <% if (post.excerpt) { %><p><%= post.excerpt %></p><% } %>
+              </div>
+              <span class="cat"><%= post.category %><% if (post.readingTime) { %><br><%= post.readingTime %> <%= S.min %><% } %></span>
+            </a>
+          <% }) %>
+        </div>
+        <p class="empty-note" data-filter-empty hidden><%= S.empty %></p>
+      <% } %>
+    <% } else { %>
+      <p class="empty-note"><%= t.noPosts %></p>
+    <% } %>
+  </section>
 </main>
-<%- include('../partials/portfolio-footer') %>
+<%- include('../partials/v3-footer') %>
 </body>
 </html>
-

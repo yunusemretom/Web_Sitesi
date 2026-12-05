@@ -174,13 +174,67 @@ export default defineType({
       group: 'content',
       options: {
         list: [
+          { title: 'Konsept (concept)', value: 'concept' },
           { title: 'Araştırma / Geliştirme (research)', value: 'research' },
+          { title: 'Geliştiriliyor (development)', value: 'development' },
           { title: 'Prototipleme (prototype)', value: 'prototype' },
           { title: 'Aktif Çalışma (active)', value: 'active' },
           { title: 'Tamamlandı (completed)', value: 'completed' }
         ]
       },
       initialValue: 'active'
+    }),
+    defineField({
+      name: 'domains',
+      title: 'Mühendislik alanları (filtreler)',
+      description: 'Projeler sayfasındaki filtrelerde ve ana sayfa haritasında kullanılır.',
+      type: 'array',
+      group: 'content',
+      of: [{ type: 'string' }],
+      options: {
+        list: [
+          { title: 'İHA & Otonom Sistemler', value: 'uav' },
+          { title: 'Gömülü Sistemler', value: 'embedded' },
+          { title: 'Elektronik & PCB', value: 'electronics' },
+          { title: 'Robotik', value: 'robotics' },
+          { title: 'Yazılım', value: 'software' },
+          { title: 'Görüntü İşleme', value: 'vision' }
+        ]
+      }
+    }),
+    defineField({
+      name: 'verification',
+      title: 'Doğrulama düzeyi (yalnızca gerçekten yapılanları işaretleyin)',
+      description: 'Detay sayfasında projenin hangi aşamaların kanıtlandığını gösterir. Tasarım ile test edilmiş iş birbirinden ayrılır.',
+      type: 'array',
+      group: 'content',
+      of: [{ type: 'string' }],
+      options: {
+        list: [
+          { title: 'Tasarlandı', value: 'designed' },
+          { title: 'Uygulandı (kod / donanım)', value: 'implemented' },
+          { title: 'Simülasyonda doğrulandı', value: 'simulated' },
+          { title: 'Prototip üretildi', value: 'prototyped' },
+          { title: 'Fiziksel olarak test edildi', value: 'tested' },
+          { title: 'Tamamlandı', value: 'completed' }
+        ]
+      }
+    }),
+    { ...bilingual('problem', 'Problem (TR / EN)', 'text'), group: 'content' },
+    { ...bilingual('objectives', 'Proje hedefleri (TR / EN, her satır bir madde)', 'text'), group: 'content' },
+    { ...bilingual('architecture', 'Sistem mimarisi (TR / EN)', 'text'), group: 'content' },
+    { ...bilingual('process', 'Geliştirme süreci (TR / EN)', 'text'), group: 'content' },
+    { ...bilingual('challenges', 'Zorluklar ve çözümler (TR / EN)', 'text'), group: 'content' },
+    { ...bilingual('results', 'Sonuçlar ve öğrenilenler (TR / EN)', 'text'), group: 'content' },
+    defineField({
+      name: 'links',
+      title: 'Ek bağlantılar (dokümantasyon, video, makale)',
+      type: 'array',
+      group: 'media',
+      of: [{ type: 'object', fields: [
+        { name: 'label', title: 'Etiket', type: 'string' },
+        { name: 'url', title: 'URL', type: 'url' }
+      ] }]
     }),
     defineField({
       name: 'coverImage',

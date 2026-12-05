@@ -8,14 +8,15 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1d' }));
 
-// New bilingual portfolio routes. Legacy routes remain available during migration.
+const { copy, routeFor } = require('./config/i18n');
+
+// SEO files and redirects for the old single-language URLs, then the bilingual site.
+app.use('/', require('./routes/seo'));
 app.use('/', require('./routes/site'));
-app.use('/about', require('./routes/about'));
-app.use('/projects', require('./routes/projects'));
-app.use('/contact', require('./routes/contact'));
 
 app.use((req, res) => {
-  res.status(404).send('Page not found');
+  const locale = req.path.startsWith('/en') ? 'en' : 'tr';
+  res.status(404).render('404', { locale, t: copy(locale), routeFor, page: 'home', site: {}, profile: {} });
 });
 
 app.use((err, req, res, next) => {

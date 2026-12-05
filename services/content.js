@@ -188,6 +188,45 @@ const sampleCompetitions = [
       tr: 'Drone platformları, kontrol ve otonom kabiliyetler üzerine takım çalışması.',
       en: 'Team work on drone platforms, control and autonomous capabilities.'
     }
+  },
+  {
+    _id: 'competition-linkedin-aquila-2023',
+    year: 2023,
+    team: 'AQUILA İHA Takımı',
+    result: 'Finalist, Performans Ödülü',
+    title: { tr: 'TEKNOFEST Liseliler Arası İHA Yarışması', en: 'TEKNOFEST High School UAV Competition' },
+    role: { tr: 'Takım Kaptanı', en: 'Team Captain' },
+    competitionStage: { tr: 'Lise, Bursa', en: 'High school, Bursa' },
+    description: { tr: 'Takım kaptanlığı ve proje yönetimi. Takım finale kaldı ve Performans Ödülü aldı.', en: 'Team captain and project management. The team reached the final and won the Performance Award.' }
+  },
+  {
+    _id: 'competition-linkedin-yunus-2023',
+    year: 2023,
+    team: 'YUNUS Su Altı Takımı',
+    title: { tr: 'TEKNOFEST İnsansız Su Altı Sistemleri Yarışması', en: 'TEKNOFEST Unmanned Underwater Systems Competition' },
+    role: { tr: 'Yazılım ve Görüntü İşleme', en: 'Software and Computer Vision' },
+    competitionStage: { tr: 'İleri Kategori', en: 'Advanced category' },
+    description: { tr: 'Araç yazılımı ve görüntü işleme.', en: 'Vehicle software and computer vision.' }
+  },
+  {
+    _id: 'competition-linkedin-nova-2022',
+    year: 2022,
+    team: 'NOVA İHA Takımı',
+    result: 'Finalist',
+    title: { tr: 'TEKNOFEST Liseliler Arası İHA Yarışması', en: 'TEKNOFEST High School UAV Competition' },
+    role: { tr: 'İHA Pilotu', en: 'UAV Pilot' },
+    competitionStage: { tr: 'Lise, Bursa', en: 'High school, Bursa' },
+    description: { tr: 'Takım pilotu olarak yer aldım. Takım finale kaldı.', en: 'I flew as the team pilot. The team reached the final.' }
+  },
+  {
+    _id: 'competition-linkedin-fetgem-2022',
+    year: 2022,
+    team: 'FETGEM-İHA Takımı',
+    result: 'Finalist',
+    title: { tr: 'TEKNOFEST Liseliler Arası İHA Yarışması', en: 'TEKNOFEST High School UAV Competition' },
+    role: { tr: 'Yazılım Geliştirici', en: 'Software Developer' },
+    competitionStage: { tr: 'Lise, Afyonkarahisar', en: 'High school, Afyonkarahisar' },
+    description: { tr: 'Takımda yazılım geliştirme görevini üstlendim. Takım finale kaldı.', en: 'I handled software development for the team. The team reached the final.' }
   }
 ];
 
@@ -279,9 +318,25 @@ function buildSanityImageUrl(baseUrl, { width, height, hotspot, crop, dimensions
   }
 }
 
+function deriveCompetitionLevel(item) {
+  if (item.level) return item.level;
+  const stage = JSON.stringify(item.competitionStage || '') + JSON.stringify(item.title || '');
+  return /lise|high school/i.test(stage) ? 'highschool' : 'university';
+}
+
+function deriveCompetitionOutcome(item) {
+  if (item.outcome) return item.outcome;
+  const result = JSON.stringify(item.result || '');
+  if (/ödül|award/i.test(result)) return 'award';
+  if (/finalist/i.test(result)) return 'finalist';
+  return null;
+}
+
 function normalizeCompetition(item, locale) {
   return {
     ...item,
+    level: deriveCompetitionLevel(item),
+    outcome: deriveCompetitionOutcome(item),
     title: localized(item.title, locale),
     description: localized(item.description, locale),
     role: localized(item.role, locale),
@@ -384,6 +439,15 @@ function mergeProjectWithGitHub(item, repoMap, locale) {
     summary,
     description,
     contribution,
+    problem: localized(item.problem, locale).trim(),
+    objectives: localized(item.objectives, locale).split('\n').map(x => x.replace(/^[-•*]\s*/, '').trim()).filter(Boolean),
+    architecture: localized(item.architecture, locale).trim(),
+    process: localized(item.process, locale).trim(),
+    challenges: localized(item.challenges, locale).trim(),
+    results: localized(item.results, locale).trim(),
+    domains: Array.isArray(item.domains) ? item.domains : null,
+    verification: Array.isArray(item.verification) ? item.verification : [],
+    links: Array.isArray(item.links) ? item.links.filter(l => l && l.url) : [],
     category,
     technologies,
     coverImageUrl,
@@ -494,6 +558,15 @@ async function getProjects(locale = 'tr', featuredOnly = false) {
       summary,
       description,
       contribution,
+      problem,
+      objectives,
+      architecture,
+      process,
+      challenges,
+      results,
+      domains,
+      verification,
+      links,
       category,
       technologies,
       "coverImageUrl": coverImage.asset->url,
@@ -527,6 +600,8 @@ async function getCompetitions(locale = 'tr') {
     team,
     link,
     order,
+    level,
+    outcome,
     "coverImageUrl": coverImage.asset->url,
     "coverImageHotspot": coverImage.hotspot,
     "coverImageCrop": coverImage.crop,
@@ -558,7 +633,9 @@ async function getProfile(locale = 'tr') {
     "portraitDimensions": portrait.asset->metadata.dimensions,
     "portraitAlt": portrait.alt,
     "cvFileUrl": cv.asset->url,
-    cvExternalUrl
+    cvExternalUrl,
+    story,
+    languages
   }`);
 
   const defaultProfile = {
@@ -621,7 +698,9 @@ async function getProfile(locale = 'tr') {
     portraitUrl,
     portraitObjectPosition,
     portraitAlt: localized(remote.portraitAlt, locale) || remote.name || defaultProfile.name,
-    cvUrl: remote.cvFileUrl || remote.cvExternalUrl || null
+    cvUrl: remote.cvFileUrl || remote.cvExternalUrl || null,
+    story: localized(remote.story, locale),
+    languages: Array.isArray(remote.languages) ? remote.languages.filter(l => l && l.name) : []
   };
 }
 
@@ -862,16 +941,7 @@ function formatBlogPost(item, locale = 'tr') {
     : null;
 
   const rawContent = localized(item.content, locale) || '';
-  const blocks = rawContent
-    .split(/\n\s*\n/)
-    .map(b => b.trim())
-    .filter(Boolean)
-    .map(block => {
-      if (block.startsWith('## ')) {
-        return { type: 'heading', text: block.replace(/^##\s+/, '') };
-      }
-      return { type: 'paragraph', text: block };
-    });
+  const blocks = parseArticleBlocks(rawContent);
 
   return {
     _id: item._id,
@@ -888,8 +958,41 @@ function formatBlogPost(item, locale = 'tr') {
     blocks,
     coverImageUrl,
     coverObjectPosition: computeHotspotObjectPosition(item.coverHotspot, '50% 50%'),
-    tags: Array.isArray(item.tags) ? item.tags.filter(Boolean) : []
+    tags: Array.isArray(item.tags) ? item.tags.filter(Boolean) : [],
+    references: Array.isArray(item.references) ? item.references.filter(r => r && (r.title || r.url)) : [],
+    seoTitle: (item.seo && (locale === 'en' ? item.seo.titleEn : item.seo.titleTr)) || '',
+    seoDescription: (item.seo && (locale === 'en' ? item.seo.descriptionEn : item.seo.descriptionTr)) || ''
   };
+}
+
+
+// Markdown-lite used for CMS article bodies: "## heading", ```code``` fences,
+// ![alt](url "caption") images and blank-line separated paragraphs.
+function parseArticleBlocks(raw) {
+  const out = [];
+  const lines = String(raw || '').replace(/\r\n/g, '\n').split('\n');
+  let para = [];
+  const flush = () => { if (para.length) { out.push({ type: 'paragraph', text: para.join(' ').trim() }); para = []; } };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const fence = line.match(/^```\s*([\w+-]*)\s*$/);
+    if (fence) {
+      flush();
+      const code = [];
+      i++;
+      while (i < lines.length && !/^```\s*$/.test(lines[i])) { code.push(lines[i]); i++; }
+      out.push({ type: 'code', lang: fence[1] || '', text: code.join('\n') });
+      continue;
+    }
+    const heading = line.match(/^#{2,3}\s+(.*)$/);
+    if (heading) { flush(); out.push({ type: 'heading', text: heading[1].trim() }); continue; }
+    const img = line.match(/^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)\s*$/);
+    if (img) { flush(); out.push({ type: 'image', alt: img[1], src: img[2], caption: img[3] || img[1] }); continue; }
+    if (!line.trim()) { flush(); continue; }
+    para.push(line.trim());
+  }
+  flush();
+  return out;
 }
 
 async function getBlogPosts(locale = 'tr') {
@@ -906,6 +1009,8 @@ async function getBlogPosts(locale = 'tr') {
     excerpt,
     content,
     tags,
+    references,
+    seo,
     "coverImageUrl": coverImage.asset->url,
     "coverHotspot": coverImage.hotspot,
     "coverCrop": coverImage.crop,
@@ -922,6 +1027,7 @@ async function getBlogPostBySlug(locale = 'tr', slug) {
 }
 
 module.exports = {
+  parseArticleBlocks,
   getSiteContent,
   getProjects,
   getCompetitions,

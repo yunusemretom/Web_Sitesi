@@ -119,8 +119,8 @@ async function runTests() {
     console.log('PASS: Express routes in live mode');
 
     const homeHtml = await (await fetch(base + '/tr')).text();
-    assert(homeHtml.includes('class="engineering-word"'), 'ENGINEERING animated wrapper present');
-    assert(homeHtml.includes('class="eng-char"'), 'ENGINEERING letter spans present');
+    assert(homeHtml.includes('id="field-map"'), 'Hero field map present');
+    assert(homeHtml.includes('class="path-step'), 'Idea-to-flight build path steps present');
 
     const enAboutHtml = await (await fetch(base + '/en/about')).text();
     assert(!enAboutHtml.includes('İnsansız Hava Araçları ve Otonom Sistemler'));

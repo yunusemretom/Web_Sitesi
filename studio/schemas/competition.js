@@ -63,6 +63,25 @@ export default defineType({
       },
       initialValue: 'published'
     }),
+    defineField({
+      name: 'level',
+      title: 'Dönem',
+      type: 'string',
+      options: { list: [ { title: 'Lise', value: 'highschool' }, { title: 'Üniversite', value: 'university' } ], layout: 'radio' }
+    }),
+    defineField({
+      name: 'outcome',
+      title: 'Durum / sonuç türü',
+      description: 'Planlanan bir yarışma asla katılım olarak gösterilmez.',
+      type: 'string',
+      options: { list: [
+        { title: 'Planlanıyor', value: 'planned' },
+        { title: 'Hazırlanılıyor', value: 'preparing' },
+        { title: 'Katıldı', value: 'participated' },
+        { title: 'Finalist', value: 'finalist' },
+        { title: 'Ödül aldı', value: 'award' }
+      ] }
+    }),
     defineField({ name: 'order', title: 'Sıralama (Küçük sayı önce görünür)', type: 'number', initialValue: 100 })
   ],
   preview: {

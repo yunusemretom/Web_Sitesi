@@ -1,0 +1,37 @@
+<%
+  const ftr = locale === 'tr';
+  const fEmail = (typeof site !== 'undefined' && site && site.contactEmail) || (typeof profile !== 'undefined' && profile && profile.email) || 'yunusemretom@gmail.com';
+  const fGithub = (typeof site !== 'undefined' && site && site.githubUrl) || 'https://github.com/yunusemretom';
+  const fLinkedin = (typeof site !== 'undefined' && site && site.linkedinUrl) || 'https://www.linkedin.com/in/yunusemretom';
+%>
+<footer class="v3-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-id">
+        <a class="wordmark" href="<%= routeFor('home', locale) %>"><span class="brand-mark" aria-hidden="true">YT</span><span class="brand-name">Yunus Emre Tom</span></a>
+        <p><%= ftr ? 'Yazılımdan elektroniğe, sistemin tamamıyla ilgilenen bir bilgisayar mühendisliği öğrencisi.' : 'A computer engineering student who cares about the whole system, from software to electronics.' %></p>
+        <p class="slogan"><%= ftr ? 'Merakla başlar, prototiple ilerler.' : 'Driven by curiosity. Built through prototyping.' %></p>
+      </div>
+      <div class="foot-col">
+        <h2><%= ftr ? 'Site' : 'Site' %></h2>
+        <ul>
+          <% ['home','about','projects','competitions','blog','contact'].forEach(key => { %><li><a href="<%= routeFor(key, locale) %>"><%= t.nav[key] %></a></li><% }) %>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h2><%= ftr ? 'Bağlantılar' : 'Elsewhere' %></h2>
+        <ul>
+          <li><a href="<%= fGithub %>" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          <li><a href="<%= fLinkedin %>" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+          <li><a href="https://www.youtube.com/@yunusemretom" target="_blank" rel="noopener noreferrer">YouTube</a></li>
+          <li><a href="mailto:<%= fEmail %>"><%= ftr ? 'E-posta' : 'Email' %></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <%= new Date().getFullYear() %> Yunus Emre Tom. <%= t.footer %></span>
+      <span><%= ftr ? 'Mühendislik · Yazılım · Robotik' : 'Engineering · Software · Robotics' %></span>
+    </div>
+  </div>
+</footer>
+<script src="/js/v3.js?v=4.6" defer></script>

@@ -14,7 +14,7 @@
     { "title": "Software & Computer Vision", "text": "Application development, data processing and computer vision." }
   ],
   "featuredTitle": "Selected work", "featuredIntro": "Projects documented through their process, technical decisions and learnings.",
-  "allProjects": "All projects", "projectStatus": { "research": "Research / Development", "prototype": "Prototyping", "active": "In progress", "completed": "Completed" },
+  "allProjects": "All projects", "projectStatus": {"concept": "Concept", "research": "Research", "development": "In development", "prototype": "Prototype stage", "active": "Active development", "completed": "Completed"},
   "aboutTitle": "Curiosity first. Prototypes next.",
   "aboutText": "I study at Ankara Yıldırım Beyazıt University. Within the university's Machine Club, I work around UAV systems and competition teams, with an interest in connecting electronics, embedded software and mechanical design.",
   "aboutText2": "My interests include flight-control systems, STM32-based board design, PCB prototyping, GNSS signal integrity and software development. I value verifiable results, technical documentation and iterative prototyping.",

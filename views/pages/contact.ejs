@@ -1,61 +1,61 @@
+<%
+  const tr = locale === 'tr';
+  const emailAddr = site.contactEmail || profile.email;
+  const strip = (u) => String(u || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const channels = [];
+  channels.push({ label: 'GitHub', url: site.githubUrl || 'https://github.com/yunusemretom' });
+  channels.push({ label: 'LinkedIn', url: site.linkedinUrl || 'https://linkedin.com/in/yunusemretom' });
+  if (!(site.socialLinks || []).some(item => /youtube/i.test(item.url || ''))) channels.push({ label: 'YouTube', url: 'https://www.youtube.com/@yunusemretom', handle: '@yunusemretom' });
+  (site.socialLinks || []).forEach(item => channels.push({ label: item.label, url: item.url, handle: item.handle }));
+%>
 <!doctype html>
 <html lang="<%= locale %>">
 <head>
-  <%- include('../partials/portfolio-head') %>
+  <%- include('../partials/v3-head') %>
   <title><%= t.nav.contact %> — Yunus Emre Tom</title>
 </head>
-<body class="portfolio-v2">
-<%- include('../partials/portfolio-nav') %>
-<main class="shell inner-page contact-page">
-  <p class="eyebrow">04 / <%= locale === 'tr' ? 'İLETİŞİM' : 'CONTACT' %></p>
-  <h1 class="page-title"><%= site.contactTitle || t.contactTitle %></h1>
-  <p class="page-intro"><%= site.contactText || t.contactText %></p>
+<body class="v3">
+<%- include('../partials/v3-nav') %>
+<main id="main">
+  <header class="page-head">
+    <div class="wrap">
+      <h1><%= tr ? 'Birlikte bir şey' : 'Let\'s build' %> <span class="soft"><%= tr ? 'geliştirelim.' : 'something.' %></span></h1>
+      <p class="lead"><%= tr ? 'İlginç mühendislik problemleri, teknik iş birlikleri ve birlikte yeni şeyler geliştirebileceğimiz fırsatlarla ilgileniyorum.' : 'I\'m always interested in interesting engineering problems, technical collaborations, and opportunities to build something meaningful.' %></p>
+    </div>
+  </header>
 
-  <% const emailAddr = site.contactEmail || profile.email; %>
-  <div class="contact-grid">
+  <section class="wrap" style="padding-bottom:clamp(80px,12vh,140px)">
     <% if (emailAddr) { %>
-      <a class="contact-card" href="mailto:<%= emailAddr %>">
-        <span><%= t.email %></span>
-        <strong><%= emailAddr %></strong>
-        <i aria-hidden="true">↗</i>
-      </a>
-    <% } %>
-
-    <% if (site.githubUrl) { %>
-      <a class="contact-card" href="<%= site.githubUrl %>" target="_blank" rel="noopener noreferrer">
-        <span><%= t.github %></span>
-        <strong><%= site.githubUrl.replace(/^https?:\/\//, '') %></strong>
-        <i aria-hidden="true">↗</i>
-      </a>
-    <% } %>
-
-    <% if (site.linkedinUrl) { %>
-      <a class="contact-card" href="<%= site.linkedinUrl %>" target="_blank" rel="noopener noreferrer">
-        <span>LinkedIn</span>
-        <strong><%= site.linkedinUrl.replace(/^https?:\/\//, '') %></strong>
-        <i aria-hidden="true">↗</i>
-      </a>
-    <% } %>
-
-    <% if (site.socialLinks && site.socialLinks.length) { %>
-      <% site.socialLinks.forEach(item => { %>
-        <a class="contact-card" href="<%= item.url %>" target="_blank" rel="noopener noreferrer">
-          <span><%= item.label %></span>
-          <strong><%= item.handle || item.url.replace(/^https?:\/\//, '') %></strong>
-          <i aria-hidden="true">↗</i>
-        </a>
-      <% }) %>
-    <% } %>
-
-    <% if (profile.location) { %>
-      <div class="contact-card">
-        <span><%= t.location %></span>
-        <strong><%= profile.location %></strong>
-        <i aria-hidden="true">⌖</i>
+      <div class="contact-mail">
+        <a class="big" href="mailto:<%= emailAddr %>"><%= emailAddr %></a>
+        <button class="btn btn-ghost copy-btn" type="button" data-copy="<%= emailAddr %>" data-done="<%= tr ? 'Kopyalandı' : 'Copied' %>"><%= tr ? 'Adresi kopyala' : 'Copy address' %></button>
       </div>
     <% } %>
-  </div>
+    <div class="channels">
+      <% channels.forEach(ch => { %>
+        <a class="channel" href="<%= ch.url %>" target="_blank" rel="noopener noreferrer">
+          <span><%= ch.label %></span>
+          <strong><%= ch.handle || strip(ch.url) %></strong>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      <% }) %>
+      <% if (profile.cvUrl) { %>
+        <a class="channel" href="<%= profile.cvUrl %>" target="_blank" rel="noopener noreferrer" download>
+          <span>CV</span>
+          <strong><%= tr ? 'Özgeçmişi indir' : 'Download CV' %></strong>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg>
+        </a>
+      <% } %>
+      <% if (profile.location) { %>
+        <div class="channel">
+          <span><%= t.location %></span>
+          <strong><%= profile.location %></strong>
+          <span aria-hidden="true"></span>
+        </div>
+      <% } %>
+    </div>
+  </section>
 </main>
-<%- include('../partials/portfolio-footer') %>
+<%- include('../partials/v3-footer') %>
 </body>
 </html>

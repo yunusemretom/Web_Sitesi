@@ -1,92 +1,121 @@
+<%
+  const tr = locale === 'tr';
+  const fmtDate = (d) => { try { return new Date(d).toLocaleDateString(tr ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return d; } };
+  const blocks = (post.blocks && post.blocks.length) ? post.blocks : (post.excerpt ? [{ type: 'paragraph', text: post.excerpt }] : []);
+  let h = 0;
+  const headings = blocks.filter(b => b.type === 'heading').map(b => ({ text: b.text, id: 'b-' + (++h) }));
+  h = 0;
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  // Small, dependency-free highlighter: a single-pass tokenizer over the raw line,
+  // each token escaped on its own so no markup is ever re-matched.
+  const KW = new Set('def class return if elif else for while import from as with try except finally lambda None True False and or not in is void int float double char uint8_t uint16_t uint32_t bool struct const static switch case break continue include define function let var new async await export'.split(' '));
+  const TOKEN = /(\/\/.*$|#(?!include|define).*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(\d+(?:\.\d+)?)\b|([A-Za-z_]\w*)/g;
+  const highlight = (code) => String(code).split('\n').map(line => {
+    let out = '', last = 0, m;
+    TOKEN.lastIndex = 0;
+    while ((m = TOKEN.exec(line))) {
+      out += esc(line.slice(last, m.index));
+      if (m[1]) out += '<span class="c">' + esc(m[1]) + '</span>';
+      else if (m[2]) out += '<span class="n">' + esc(m[2]) + '</span>';
+      else if (m[3]) out += '<span class="n">' + esc(m[3]) + '</span>';
+      else out += KW.has(m[4]) ? '<span class="k">' + esc(m[4]) + '</span>' : esc(m[4]);
+      last = TOKEN.lastIndex;
+    }
+    return out + esc(line.slice(last));
+  }).join('\n');
+  const S = tr ? { back: 'Tüm yazılara dön', contents: 'İçindekiler', topics: 'Konular', refs: 'Kaynaklar', more: 'İlgili yazılar', newer: 'Daha yeni', older: 'Daha eski', min: 'dk okuma', copy: 'Kopyala', copied: 'Kopyalandı' }
+                 : { back: 'Back to all articles', contents: 'Contents', topics: 'Topics', refs: 'References', more: 'Related articles', newer: 'Newer', older: 'Older', min: 'min read', copy: 'Copy', copied: 'Copied' };
+%>
 <!doctype html>
 <html lang="<%= locale %>">
 <head>
-  <%- include('../partials/portfolio-head') %>
-  <title><%= post.title %> — Yunus Emre Tom</title>
+  <%- include('../partials/v3-head') %>
+  <title><%= post.seoTitle || post.title %> — Yunus Emre Tom</title>
 </head>
-<body class="portfolio-v2">
-<%- include('../partials/portfolio-nav') %>
-<main class="shell inner-page">
-  <a class="back-link" href="<%= routeFor('blog', locale) %>">← <%= t.backToBlog %></a>
-  <p class="eyebrow">
-    <%= post.category %> · <time datetime="<%= post.publishedAt %>"><%= post.publishedAt %></time> · <%= post.readingTime %> <%= t.minRead %>
-  </p>
-  <h1 class="page-title blog-post-title"><%= post.title %></h1>
-  <% if (post.excerpt) { %>
-    <p class="page-intro blog-post-lead"><%= post.excerpt %></p>
-  <% } %>
-
-  <% if (post.coverImageUrl) { %>
-    <div class="project-detail-cover">
-      <img
-        src="<%= post.coverImageUrl %>"
-        alt="<%= post.title %>"
-        loading="lazy"
-        style="width:100%;height:auto;object-fit:cover"
-      >
+<body class="v3">
+<div class="read-progress" aria-hidden="true"></div>
+<%- include('../partials/v3-nav') %>
+<main id="main">
+  <header class="page-head article-head">
+    <div class="wrap">
+      <a class="back-link" href="<%= routeFor('blog', locale) %>"><span aria-hidden="true">←</span> <%= S.back %></a>
+      <p class="meta-line"><span class="accent"><%= post.category %></span><time datetime="<%= post.publishedAt %>"><%= fmtDate(post.publishedAt) %></time><% if (post.readingTime) { %><span><%= post.readingTime %> <%= S.min %></span><% } %></p>
+      <h1><%= post.title %></h1>
+      <% if (post.excerpt) { %><p class="lead"><%= post.excerpt %></p><% } %>
     </div>
-  <% } %>
+  </header>
 
-  <article class="detail-panel blog-article">
-    <% if (post.blocks && post.blocks.length) { %>
-      <% post.blocks.forEach(block => { %>
-        <% if (block.type === 'heading') { %>
-          <h2 class="blog-section-heading"><%= block.text %></h2>
-        <% } else { %>
-          <p class="blog-paragraph"><%= block.text %></p>
+  <div class="wrap">
+    <% if (post.coverImageUrl) { %><figure class="detail-cover" style="margin-left:0;margin-right:0"><img src="<%= post.coverImageUrl %>" alt="<%= post.title %>"></figure><% } %>
+
+    <div class="article-grid" style="padding-bottom:clamp(56px,9vh,96px)">
+      <nav class="toc" aria-label="<%= S.contents %>">
+        <% if (headings.length > 1) { %>
+          <p><%= S.contents %></p>
+          <ol><% headings.forEach(x => { %><li><a href="#<%= x.id %>"><%= x.text %></a></li><% }) %></ol>
         <% } %>
-      <% }) %>
-    <% } else if (post.excerpt) { %>
-      <p class="blog-paragraph"><%= post.excerpt %></p>
+      </nav>
+      <article class="prose article" data-article>
+        <% blocks.forEach(block => { %>
+          <% if (block.type === 'heading') { %>
+            <h2 id="b-<%= ++h %>"><%= block.text %></h2>
+          <% } else if (block.type === 'code') { %>
+            <div class="code-block">
+              <div class="code-bar"><span><%= block.lang || 'code' %></span><button type="button" class="code-copy" data-copy-code data-label="<%= S.copy %>" data-done="<%= S.copied %>"><%= S.copy %></button></div>
+              <pre><code><%- highlight(block.text) %></code></pre>
+            </div>
+          <% } else if (block.type === 'image') { %>
+            <figure class="a-figure">
+              <img src="<%= block.src %>" alt="<%= block.alt %>" loading="lazy">
+              <% if (block.caption) { %><figcaption><%= block.caption %></figcaption><% } %>
+            </figure>
+          <% } else { %>
+            <p><%= block.text %></p>
+          <% } %>
+        <% }) %>
+
+        <% if (post.references && post.references.length) { %>
+          <section class="refs">
+            <h2><%= S.refs %></h2>
+            <ol><% post.references.forEach(r => { %><li><% if (r.url) { %><a class="link-draw" href="<%= r.url %>" target="_blank" rel="noopener noreferrer"><%= r.title || r.url %></a><% } else { %><%= r.title %><% } %></li><% }) %></ol>
+          </section>
+        <% } %>
+
+        <% if (post.tags && post.tags.length) { %>
+          <div class="article-tags">
+            <p><%= S.topics %></p>
+            <div class="chips"><% post.tags.forEach(tag => { %><span><%= tag %></span><% }) %></div>
+          </div>
+        <% } %>
+      </article>
+    </div>
+
+    <% if ((typeof newerPost !== 'undefined' && newerPost) || (typeof olderPost !== 'undefined' && olderPost)) { %>
+      <nav class="post-nav" aria-label="<%= tr ? 'Yazılar arasında gezin' : 'Article navigation' %>">
+        <% if (olderPost) { %><a class="pn pn-prev" href="<%= routeFor('blog', locale) + '/' + olderPost.slug %>"><small>← <%= S.older %></small><strong><%= olderPost.title %></strong></a><% } else { %><span></span><% } %>
+        <% if (newerPost) { %><a class="pn pn-next" href="<%= routeFor('blog', locale) + '/' + newerPost.slug %>"><small><%= S.newer %> →</small><strong><%= newerPost.title %></strong></a><% } %>
+      </nav>
     <% } %>
 
-    <% if (post.tags && post.tags.length) { %>
-      <div class="blog-tags-footer">
-        <h3><%= locale === 'tr' ? 'Etiketler & konular' : 'Tags & topics' %></h3>
-        <div class="tag-list">
-          <% post.tags.forEach(tag => { %>
-            <span><%= tag %></span>
+    <% if (typeof relatedPosts !== 'undefined' && relatedPosts && relatedPosts.length) { %>
+      <section class="block" style="padding-bottom:clamp(80px,12vh,140px)">
+        <h2><%= S.more %></h2>
+        <div class="notes">
+          <% relatedPosts.forEach(rel => { %>
+            <a class="note" href="<%= routeFor('blog', locale) + '/' + rel.slug %>">
+              <time datetime="<%= rel.publishedAt %>"><%= fmtDate(rel.publishedAt) %></time>
+              <div>
+                <h3><span class="link-draw"><%= rel.title %></span></h3>
+                <% if (rel.excerpt) { %><p><%= rel.excerpt %></p><% } %>
+              </div>
+              <span class="cat"><%= rel.category %><% if (rel.readingTime) { %><br><%= rel.readingTime %> <%= S.min %><% } %></span>
+            </a>
           <% }) %>
         </div>
-      </div>
+      </section>
     <% } %>
-  </article>
-
-  <% if (typeof relatedPosts !== 'undefined' && relatedPosts && relatedPosts.length) { %>
-    <section class="blog-related">
-      <div class="section-heading section-heading-row">
-        <div>
-          <p class="eyebrow"><%= locale === 'tr' ? 'DİĞER YAZILAR' : 'MORE ARTICLES' %></p>
-          <h2><%= locale === 'tr' ? 'İlgili teknik notlar' : 'Related technical notes' %></h2>
-        </div>
-        <a class="text-link" href="<%= routeFor('blog', locale) %>"><%= t.backToBlog %> →</a>
-      </div>
-      <div class="blog-grid blog-related-grid">
-        <% relatedPosts.forEach((rel, index) => { %>
-          <article class="blog-card" style="--card-i: <%= index %>">
-            <div class="blog-card-top">
-              <span class="blog-badge"><%= rel.category %></span>
-              <time class="blog-date" datetime="<%= rel.publishedAt %>"><%= rel.publishedAt %></time>
-            </div>
-            <h3 class="blog-card-heading">
-              <a class="tile-title-link" href="<%= routeFor('blog', locale) + '/' + rel.slug %>"><%= rel.title %></a>
-            </h3>
-            <% if (rel.excerpt) { %>
-              <p class="blog-card-excerpt"><%= rel.excerpt %></p>
-            <% } %>
-            <div class="tile-bottom blog-card-bottom">
-              <span class="tile-status"><%= rel.readingTime %> <%= t.minRead %></span>
-              <div class="tile-actions">
-                <a class="tile-detail-link" href="<%= routeFor('blog', locale) + '/' + rel.slug %>"><%= t.readArticle %> ↗</a>
-              </div>
-            </div>
-          </article>
-        <% }) %>
-      </div>
-    </section>
-  <% } %>
+  </div>
 </main>
-<%- include('../partials/portfolio-footer') %>
+<%- include('../partials/v3-footer') %>
 </body>
 </html>
-

@@ -14,7 +14,7 @@
     { "title": "Yazılım & Görüntü İşleme", "text": "Uygulama geliştirme, veri işleme ve bilgisayarlı görü." }
   ],
   "featuredTitle": "Öne çıkan çalışmalar", "featuredIntro": "Süreçleri, teknik kararları ve öğrenimleriyle birlikte.",
-  "allProjects": "Tüm projeler", "projectStatus": { "research": "Araştırma / Geliştirme", "prototype": "Prototipleme", "active": "Aktif çalışma", "completed": "Tamamlandı" },
+  "allProjects": "Tüm projeler", "projectStatus": {"concept": "Konsept", "research": "Araştırma", "development": "Geliştiriliyor", "prototype": "Prototip aşamasında", "active": "Aktif geliştirme", "completed": "Tamamlandı"},
   "aboutTitle": "Merakla başlar, prototiple ilerler.",
   "aboutText": "Ankara Yıldırım Beyazıt Üniversitesi'nde öğrenim görüyorum. Makine Kulübü bünyesinde insansız hava araçları ve yarışma takımları çevresinde çalışıyor; elektronik, gömülü yazılım ve mekanik sistemleri birlikte ele almayı seviyorum.",
   "aboutText2": "İlgi alanlarım; uçuş kontrol sistemleri, STM32 tabanlı kart tasarımı, PCB prototipleme, GNSS sinyal güvenilirliği ve yazılım geliştirme. Çalışmalarımda doğrulanabilir sonuçlara, teknik dokümantasyona ve iteratif prototiplemeye önem veriyorum.",

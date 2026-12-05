@@ -80,7 +80,7 @@ export default defineType({
       title: 'Yazı İçeriği (TR / EN — Alt başlık için satır başına ## koyabilirsiniz)',
       type: 'object',
       fields: [
-        { name: 'tr', title: 'Türkçe İçerik', type: 'text', rows: 14 },
+        { name: 'tr', title: 'Türkçe İçerik', type: 'text', rows: 14, description: '## Başlık, ```kod bloğu```, ![açıklama](görsel-url) ve boş satırla ayrılmış paragraflar desteklenir.' },
         { name: 'en', title: 'English Content', type: 'text', rows: 14 }
       ]
     }),
@@ -104,6 +104,26 @@ export default defineType({
       of: [{ type: 'string' }],
       options: { layout: 'tags' }
     }),
+    defineField({
+      name: 'references',
+      title: 'Kaynaklar (datasheet, makale, doküman)',
+      type: 'array',
+      of: [{ type: 'object', fields: [
+        { name: 'title', title: 'Başlık', type: 'string' },
+        { name: 'url', title: 'URL', type: 'url' }
+      ] }]
+    }),
+    {
+      name: 'seo',
+      title: 'SEO',
+      type: 'object',
+      fields: [
+        { name: 'titleTr', title: 'SEO başlığı (TR)', type: 'string' },
+        { name: 'titleEn', title: 'SEO title (EN)', type: 'string' },
+        { name: 'descriptionTr', title: 'SEO açıklaması (TR)', type: 'text', rows: 2 },
+        { name: 'descriptionEn', title: 'SEO description (EN)', type: 'text', rows: 2 }
+      ]
+    },
     defineField({
       name: 'order',
       title: 'Sıralama (Küçük sayı önce görünür)',
