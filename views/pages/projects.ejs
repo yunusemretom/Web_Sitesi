@@ -1,3 +1,71 @@
-<!doctype html><html lang="<%= locale %>"><head><%- include('../partials/portfolio-head') %><title><%= t.nav.projects %> — Yunus Emre Tom</title></head><body class="portfolio-v2"><%- include('../partials/portfolio-nav') %><main class="shell inner-page"><p class="eyebrow">02 / SELECTED WORK</p><h1 class="page-title"><%= t.nav.projects %><span class="title-period">.</span></h1><p class="page-intro"><%= t.featuredIntro %></p>
-<% if (projects.length) { %><div class="project-grid all-projects"><% projects.forEach((project, i) => { %><a class="project-tile" href="<%= routeFor('projects', locale) %>/<%= project.slug %>"><div class="tile-top"><span>0<%= i + 1 %> / PROJECT</span><span><%= project.category || 'ENGINEERING' %></span></div><div class="tile-art"><div class="tile-art-lines"></div><span><%= project.category || 'SYSTEM' %></span></div><h3><%= project.title %></h3><p><%= project.summary %></p><div class="tile-bottom"><span><%= t.projectStatus[project.status] || project.status %></span><span>↗</span></div></a><% }) %></div><% } else { %><p><%= t.noProjects %></p><% } %>
-</main><%- include('../partials/portfolio-footer') %></body></html>
+<%
+  const tr = locale === 'tr';
+  const list = projects || [];
+  const ids = (p) => domainIdsForSlug(p);
+  const counts = Object.fromEntries(domains.map(d => [d.id, list.filter(p => ids(p).includes(d.id)).length]));
+  const active = (typeof activeFilter === 'string' && (activeFilter === 'all' || counts[activeFilter])) ? activeFilter : 'all';
+  const visible = (p) => active === 'all' || ids(p).includes(active);
+  const withImg = list.filter(p => p.coverImageUrl);
+  const rows = list.filter(p => !p.coverImageUrl);
+  const statusOf = (p) => (t.projectStatus && t.projectStatus[p.stage]) || '';
+  const pUrl = (p) => routeFor('projects', locale) + '/' + p.slug;
+%>
+<!doctype html>
+<html lang="<%= locale %>">
+<head>
+  <%- include('../partials/v3-head') %>
+  <title><%= t.nav.projects %> — Yunus Emre Tom</title>
+</head>
+<body class="v3">
+<%- include('../partials/v3-nav') %>
+<main id="main">
+  <header class="page-head">
+    <div class="wrap">
+      <h1><%= tr ? 'Proje' : 'Project' %> <span class="soft"><%= tr ? 'arşivi.' : 'archive.' %></span></h1>
+      <p class="lead"><%= tr ? 'İHA\'lardan gömülü kartlara, robotlardan yer istasyonlarına üzerinde çalıştığım projeler. Her projenin durumu, gerçekte geldiği aşamayı gösterir.' : 'Projects I have worked on, from UAVs to embedded boards, robots and ground stations. Each status shows the stage the work has actually reached.' %></p>
+    </div>
+  </header>
+
+  <section class="wrap" style="padding-bottom:clamp(80px,12vh,140px)">
+    <% if (list.length) { %>
+      <div class="filters" role="group" aria-label="<%= tr ? 'Alana göre filtrele' : 'Filter by field' %>">
+        <button class="filter" type="button" data-filter="all" aria-pressed="<%= active === 'all' %>"><%= tr ? 'Tümü' : 'All' %> <span class="count"><%= list.length %></span></button>
+        <% domains.filter(d => counts[d.id]).forEach(d => { %>
+          <button class="filter" type="button" data-filter="<%= d.id %>" aria-pressed="<%= active === d.id %>"><svg viewBox="0 0 24 24" aria-hidden="true"><%- d.icon %></svg><%= d.label %> <span class="count"><%= counts[d.id] %></span></button>
+        <% }) %>
+      </div>
+
+      <div data-filter-list>
+        <% if (withImg.length) { %>
+          <div class="arch-feature">
+            <% withImg.forEach(p => { %>
+              <a class="feat-card" href="<%= pUrl(p) %>" data-filter-item data-domains="<%= ids(p).join(' ') %>"<% if (!visible(p)) { %> hidden<% } %>>
+                <span class="feat-media" style="view-transition-name: cover-<%= p.slug %>"><img src="<%= p.coverImageUrl %>" alt="" loading="lazy" style="object-position:<%= p.coverObjectPosition || '50% 50%' %>"></span>
+                <span class="feat-meta"><span><%= p.category %></span><span class="status s-<%= p.stage %>"><%= statusOf(p) %></span></span>
+                <span class="feat-title"><%= p.title %></span>
+                <% if (p.summary) { %><span class="feat-text"><%= p.summary %></span><% } %>
+                <% if (p.technologies && p.technologies.length) { %><span class="chips"><% p.technologies.slice(0, 4).forEach(x => { %><span><%= x %></span><% }) %></span><% } %>
+              </a>
+            <% }) %>
+          </div>
+        <% } %>
+        <div class="feat-rows arch-rows">
+          <% rows.forEach(p => { %>
+            <a class="feat-row" href="<%= pUrl(p) %>" data-filter-item data-domains="<%= ids(p).join(' ') %>"<% if (!visible(p)) { %> hidden<% } %>>
+              <span class="feat-row-meta"><span><%= p.category || (p.githubMeta && p.githubMeta.language) %></span><span class="status s-<%= p.stage %>"><%= statusOf(p) %></span></span>
+              <span class="feat-row-main"><span class="feat-title"><%= p.title %></span><% if (p.summary) { %><span class="feat-text"><%= p.summary %></span><% } %></span>
+              <span class="feat-row-tech"><% (p.technologies || []).slice(0, 3).forEach(x => { %><span><%= x %></span><% }) %></span>
+              <svg class="feat-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          <% }) %>
+        </div>
+      </div>
+      <p class="empty-note" data-filter-empty hidden><%= tr ? 'Bu alanda henüz yayınlanmış proje yok.' : 'No published projects in this field yet.' %></p>
+    <% } else { %>
+      <p class="empty-note"><%= t.noProjects %></p>
+    <% } %>
+  </section>
+</main>
+<%- include('../partials/v3-footer') %>
+</body>
+</html>

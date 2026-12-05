@@ -1,0 +1,26 @@
+<a class="skip-link" href="#main"><%= locale === 'tr' ? 'İçeriğe geç' : 'Skip to content' %></a>
+<%
+  const otherLocale = locale === 'tr' ? 'en' : 'tr';
+  const slugSuffix = (typeof post !== 'undefined' && post && post.slug) ? '/' + post.slug : (typeof project !== 'undefined' && project && project.slug) ? '/' + project.slug : '';
+  const langHref = (l) => l === locale ? '#' : routeFor(page, l) + slugSuffix;
+%>
+<header class="v3-nav" id="top">
+  <div class="wrap">
+    <a class="wordmark" href="<%= routeFor('home', locale) %>" aria-label="Yunus Emre Tom, <%= locale === 'tr' ? 'ana sayfa' : 'home' %>">
+      <span class="brand-mark" aria-hidden="true">YT</span><span class="brand-name">Yunus Emre Tom</span>
+    </a>
+    <nav id="v3-menu" aria-label="<%= locale === 'tr' ? 'Ana menü' : 'Primary' %>">
+      <% ['home','about','projects','competitions','blog','contact'].forEach(key => { %>
+        <a href="<%= routeFor(key, locale) %>"<% if (page === key) { %> aria-current="page"<% } %>><%= t.nav[key] %></a>
+      <% }) %>
+    </nav>
+    <div class="nav-tools">
+      <div class="lang" role="group" aria-label="<%= locale === 'tr' ? 'Dil' : 'Language' %>">
+        <% ['tr', 'en'].forEach(l => { %>
+          <a href="<%= langHref(l) %>" lang="<%= l %>"<% if (l === locale) { %> aria-current="true"<% } %>><%= l.toUpperCase() %></a>
+        <% }) %>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="v3-menu" aria-label="<%= locale === 'tr' ? 'Menü' : 'Menu' %>"><span></span></button>
+    </div>
+  </div>
+</header>

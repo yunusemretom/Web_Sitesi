@@ -1,1 +1,65 @@
-<!doctype html><html lang="<%= locale %>"><head><%- include('../partials/portfolio-head') %><title><%= t.nav.competitions %> — Yunus Emre Tom</title></head><body class="portfolio-v2"><%- include('../partials/portfolio-nav') %><main class="shell inner-page"><p class="eyebrow">03 / TEAM EXPERIENCE</p><h1 class="page-title"><%= t.competitionsTitle %></h1><p class="page-intro"><%= t.competitionsIntro %></p><div class="competition-list"><% competitions.forEach((item, i) => { %><article class="competition-row"><span class="card-index">0<%= i + 1 %></span><div><h2><%= item.title %></h2><p><%= item.description %></p></div><span class="row-arrow">↗</span></article><% }) %></div></main><%- include('../partials/portfolio-footer') %></body></html>
+<%
+  const tr = locale === 'tr';
+  const S = tr ? {
+    title: 'Mühendislik', soft: 'zaman çizelgesi.',
+    lead: 'Pratik mühendislik deneyimimin büyük kısmı takımlarda geldi: lisede İHA ve su altı takımlarında, bugün üniversitede yeni projelerde.',
+    uni: 'Üniversite', hs: 'Lise', team: 'Takım', role: 'Rolüm', contribution: 'Katkım', result: 'Sonuç', link: 'Yarışmayı incele',
+    outcome: { planned: 'Planlanıyor', preparing: 'Hazırlık sürüyor', participated: 'Katılım', finalist: 'Finalist', award: 'Ödül' },
+    none: 'Henüz yarışma eklenmedi.'
+  } : {
+    title: 'Engineering', soft: 'timeline.',
+    lead: 'Most of my hands-on engineering experience came from teams: UAV and underwater teams in high school, and new projects at university today.',
+    uni: 'University', hs: 'High school', team: 'Team', role: 'My role', contribution: 'Contribution', result: 'Result', link: 'View competition',
+    outcome: { planned: 'Planned', preparing: 'In preparation', participated: 'Participated', finalist: 'Finalist', award: 'Award' },
+    none: 'No competitions yet.'
+  };
+  const all = competitions || [];
+  const groups = [['university', S.uni], ['highschool', S.hs]].map(([key, label]) => [label, all.filter(c => c.level === key).sort((a, b) => (b.year || 0) - (a.year || 0))]).filter(([, items]) => items.length);
+%>
+<!doctype html>
+<html lang="<%= locale %>">
+<head>
+  <%- include('../partials/v3-head') %>
+  <title><%= t.nav.competitions %> — Yunus Emre Tom</title>
+</head>
+<body class="v3">
+<%- include('../partials/v3-nav') %>
+<main id="main">
+  <header class="page-head">
+    <div class="wrap">
+      <h1><%= S.title %> <span class="soft"><%= S.soft %></span></h1>
+      <p class="lead"><%= S.lead %></p>
+    </div>
+  </header>
+
+  <div class="wrap" style="padding-bottom:clamp(80px,12vh,140px)">
+    <% if (!groups.length) { %><p class="empty-note"><%= S.none %></p><% } %>
+    <% groups.forEach(([label, items]) => { %>
+      <section class="era">
+        <h2 class="era-title reveal"><%= label %></h2>
+        <div class="timeline">
+          <% items.forEach(item => { %>
+            <article class="t-item<%= item.outcome ? ' o-' + item.outcome : '' %>">
+              <p class="when"><%= [item.year, item.competitionStage].filter(Boolean).join(', ') %></p>
+              <div class="t-head">
+                <h3><%= item.title %></h3>
+                <% if (item.outcome) { %><span class="badge b-<%= item.outcome %>"><%= S.outcome[item.outcome] %></span><% } %>
+              </div>
+              <dl class="t-meta">
+                <% if (item.team) { %><div><dt><%= S.team %></dt><dd><%= item.team %></dd></div><% } %>
+                <% if (item.role) { %><div><dt><%= S.role %></dt><dd><%= item.role %></dd></div><% } %>
+                <% if (item.result) { %><div><dt><%= S.result %></dt><dd><%= item.result %></dd></div><% } %>
+              </dl>
+              <% if (item.description) { %><p class="t-contrib"><span><%= S.contribution %></span><%= item.description %></p><% } %>
+              <% if (item.coverImageUrl) { %><img src="<%= item.coverImageUrl %>" alt="<%= item.title %>, <%= item.team || '' %>" loading="lazy"><% } %>
+              <% if (item.link) { %><p class="link-row"><a href="<%= item.link %>" target="_blank" rel="noopener noreferrer"><span class="link-draw"><%= S.link %></span></a></p><% } %>
+            </article>
+          <% }) %>
+        </div>
+      </section>
+    <% }) %>
+  </div>
+</main>
+<%- include('../partials/v3-footer') %>
+</body>
+</html>

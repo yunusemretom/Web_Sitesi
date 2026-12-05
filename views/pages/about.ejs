@@ -1,5 +1,145 @@
-<!doctype html><html lang="<%= locale %>"><head><%- include('../partials/portfolio-head') %><title><%= t.nav.about %> — Yunus Emre Tom</title></head><body class="portfolio-v2"><%- include('../partials/portfolio-nav') %><main class="shell inner-page">
-<p class="eyebrow">01 / ABOUT</p><h1 class="page-title"><%= t.aboutTitle %></h1>
-<div class="about-layout"><div class="about-copy"><p><%= profile.biography || t.aboutText %></p><p><%= t.aboutText2 %></p><div class="about-facts"><div><span>BASED IN</span><strong>Ankara, Türkiye</strong></div><div><span>UNIVERSITY</span><strong>Ankara Yıldırım Beyazıt Üniversitesi</strong></div><div><span>FOCUS</span><strong>UAV · Embedded · Electronics</strong></div></div></div><div class="portrait-placeholder"><img src="/imgs/profile.png" alt="Yunus Emre Tom" onerror="this.style.display='none'"><span>PROFILE / PORTRAIT</span></div></div>
-<section class="focus-section"><div class="section-heading"><div><p class="eyebrow">02 / APPROACH</p><h2><%= locale === 'tr' ? 'Nasıl çalışıyorum?' : 'How I work' %></h2></div></div><div class="focus-grid"><article class="focus-card"><span class="card-index">01</span><h3><%= locale === 'tr' ? 'Araştır' : 'Research' %></h3><p><%= locale === 'tr' ? 'Problemi, gereksinimleri ve kısıtları anlamlandır.' : 'Understand the problem, requirements and constraints.' %></p></article><article class="focus-card"><span class="card-index">02</span><h3><%= locale === 'tr' ? 'Prototiple' : 'Prototype' %></h3><p><%= locale === 'tr' ? 'Fikirleri ölçülebilir ve test edilebilir sistemlere dönüştür.' : 'Turn ideas into measurable and testable systems.' %></p></article><article class="focus-card"><span class="card-index">03</span><h3><%= locale === 'tr' ? 'İyileştir' : 'Iterate' %></h3><p><%= locale === 'tr' ? 'Test sonuçları ve dokümantasyonla tasarımı geliştir.' : 'Improve the design through test results and documentation.' %></p></article></div></section>
-</main><%- include('../partials/portfolio-footer') %></body></html>
+<%
+  const tr = locale === 'tr';
+  const L = tr ? {
+    hello: 'Merhaba, ben', name: 'Yunus Emre.',
+    intro: 'Yazılımın, elektroniğin ve fiziksel sistemlerin kesiştiği yerle ilgilenen bir bilgisayar mühendisliği öğrencisiyim. Bir sistemin yalnızca kodunu değil; kartını, mekaniğini ve parçaların birbiriyle nasıl konuştuğunu da anlamak istiyorum.',
+    storyTitle: 'Hikâyem',
+    story: [
+      'Bir şeyin nasıl çalıştığını merak etmek benim için hep ekrandaki koddan fazlasıydı. Lisede Fethi Gemuhluoğlu Fen Lisesi\'nin model uçak kulübündeydim; uçan bir şeyin içinde motorun, elektroniğin ve yazılımın birlikte çalışması ilgimi oradan yakaladı.',
+      '2021\'de SHGM İHA-1 pilot lisansımı aldım. Aynı yıl YouTube\'da yazılım ve elektronik üzerine eğitici videolar paylaşmaya başladım; bir şeyi anlatabilmek için önce gerçekten anlamam gerektiğini orada öğrendim.',
+      'Lise yıllarımda 3 sezon TEKNOFEST\'te yarıştım. NOVA İHA takımında pilot, FETGEM-İHA\'da yazılım geliştirici, YUNUS Su Altı takımında yazılım ve görüntü işleme sorumlusuydum. 2023\'te kaptanlığını yaptığım AQUILA takımıyla Liseliler Arası İHA Yarışması\'nda Performans Ödülü aldık.',
+      'Bu süreçte programlamadan elektroniğe ve gömülü sistemlere doğru ilerledim: ESP32 ve Arduino ile çalıştım, devre ve PCB tasarımına yöneldim, nesne tespiti ve takibi için YOLO, RF-DETR ve TensorRT üzerinde denemeler yaptım.',
+      '2025\'ten beri Ankara Yıldırım Beyazıt Üniversitesi\'nde Bilgisayar Mühendisliği okuyorum ve AYBÜ Makine Kulübü\'nde Ar-Ge Departmanı Direktörüyüm. Uzun vadede yazılımı, elektroniği ve mekaniği bir araya getiren, uçtan uca mühendislik sistemleri geliştirmek istiyorum.'
+    ],
+    approachTitle: 'Nasıl çalışıyorum',
+    approach: [
+      ['Problemi anla', 'Neyin, kimin için ve hangi kısıtlarla çözüleceğini netleştiririm.'],
+      ['Teknolojiyi araştır', 'Datasheet\'ler, dokümantasyon ve benzer çalışmalar arasında seçenekleri karşılaştırırım.'],
+      ['Mimariyi tasarla', 'Sistemi bloklara ve arayüzlere ayırır, veri akışını kod yazmadan önce kurarım.'],
+      ['Prototip geliştir', 'En küçük çalışan sürümü yazılımda ve donanımda ortaya çıkarırım.'],
+      ['Test et ve iyileştir', 'Simülasyon ve testlerden çıkan veriyle bir sonraki revizyonu planlarım.']
+    ],
+    interestsTitle: 'İlgi alanlarım',
+    interestsNote: 'Bazılarında proje yürütüyorum, bazılarını hâlâ öğreniyorum. Liste bir uzmanlık beyanı değil, merak haritası.',
+    interests: ['İHA ve otonom sistemler', 'Gömülü sistemler', 'Elektronik ve PCB tasarımı', 'Robotik', 'Bilgisayarlı görü', 'Uçuş kontrol sistemleri', 'Yazılım geliştirme', 'Donanım-yazılım entegrasyonu'],
+    focusTitle: 'Şu an üzerinde çalıştıklarım',
+    detailsTitle: 'Bilgiler', edu: 'Eğitim', loc: 'Konum', langs: 'Diller', links: 'Bağlantılar', cv: 'Özgeçmişi indir',
+    contact: 'İletişime geç'
+  } : {
+    hello: 'Hello, I\'m', name: 'Yunus Emre.',
+    intro: 'I am a computer engineering student drawn to the point where software, electronics and physical systems meet. I want to understand not just a system\'s code, but its board, its mechanics and how the parts talk to each other.',
+    storyTitle: 'My story',
+    story: [
+      'Wanting to know how things work was always about more than code on a screen. In high school I was part of the model aircraft club at Fethi Gemuhluoğlu Science High School, and seeing motors, electronics and software work together inside something that flies is what hooked me.',
+      'In 2021 I earned my SHGM UAV-1 pilot license. The same year I started publishing tutorials on software and electronics on YouTube, which taught me that explaining something requires really understanding it first.',
+      'I competed in TEKNOFEST for three seasons in high school: as pilot on the NOVA UAV team, software developer on FETGEM-İHA, and software and computer vision lead on the YUNUS underwater team. In 2023 the AQUILA team I captained won the Performance Award at the High School UAV Competition.',
+      'Along the way I moved from programming toward electronics and embedded systems: I worked with ESP32 and Arduino, got into circuit and PCB design, and experimented with YOLO, RF-DETR and TensorRT for object detection and tracking.',
+      'Since 2025 I have been studying Computer Engineering at Ankara Yıldırım Beyazıt University, where I am the R&D Director of the AYBU Machine Club. In the long run I want to build complete engineering systems that bring software, electronics and mechanics together.'
+    ],
+    approachTitle: 'How I work',
+    approach: [
+      ['Understand the problem', 'I pin down what needs solving, for whom and under which constraints.'],
+      ['Research the technology', 'I compare options across datasheets, documentation and related work.'],
+      ['Design the architecture', 'I break the system into blocks and interfaces and lay out the data flow before writing code.'],
+      ['Build a prototype', 'I get the smallest working version running in software and hardware.'],
+      ['Test and improve', 'I plan the next revision from what simulation and tests reveal.']
+    ],
+    interestsTitle: 'Areas of interest',
+    interestsNote: 'I run projects in some of these and am still learning others. This is a map of curiosity, not a claim of expertise.',
+    interests: ['UAV and autonomous systems', 'Embedded systems', 'Electronics and PCB design', 'Robotics', 'Computer vision', 'Flight control systems', 'Software development', 'Hardware-software integration'],
+    focusTitle: 'Current focus',
+    detailsTitle: 'Details', edu: 'Education', loc: 'Location', langs: 'Languages', links: 'Links', cv: 'Download CV',
+    contact: 'Get in touch'
+  };
+  const story = profile.story ? profile.story.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean) : L.story;
+  const focus = (projects || []).filter(p => ['active', 'development', 'prototype'].includes(p.stage) && p.slug !== 'web-sitesi').slice(0, 4);
+  const education = (profile.education && profile.education.length) ? profile.education : [];
+  const statusOf = (p) => (t.projectStatus && t.projectStatus[p.stage]) || '';
+%>
+<!doctype html>
+<html lang="<%= locale %>">
+<head>
+  <%- include('../partials/v3-head') %>
+  <title><%= t.nav.about %> — Yunus Emre Tom</title>
+</head>
+<body class="v3">
+<%- include('../partials/v3-nav') %>
+<main id="main">
+  <header class="page-head about-head">
+    <div class="wrap about-hero">
+      <div>
+        <h1><%= L.hello %> <span class="soft"><%= L.name %></span></h1>
+        <p class="lead"><%= L.intro %></p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="<%= routeFor('contact', locale) %>"><%= L.contact %></a>
+          <% if (profile.cvUrl) { %><a class="btn btn-ghost" href="<%= profile.cvUrl %>" target="_blank" rel="noopener noreferrer" download><%= L.cv %></a><% } %>
+        </div>
+      </div>
+      <figure class="portrait about-portrait reveal-mask">
+        <img class="portrait-img" src="<%= profile.portraitUrl || '/imgs/profile.png' %>" data-fallback-src="/imgs/profile.png" alt="<%= profile.portraitAlt || 'Yunus Emre Tom' %>" style="--pos:<%= profile.portraitObjectPosition || '50% 22%' %>">
+      </figure>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="block story">
+      <h2 class="reveal"><%= L.storyTitle %></h2>
+      <div class="story-body prose">
+        <% story.forEach((para, i) => { %><p<% if (i === 0) { %> class="story-lead"<% } %>><%= para %></p><% }) %>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 class="reveal"><%= L.approachTitle %></h2>
+      <ol class="approach">
+        <% L.approach.forEach(([title, text], i) => { %>
+          <li><span class="ap-num"><%= String(i + 1).padStart(2, '0') %></span><h3><%= title %></h3><p><%= text %></p></li>
+        <% }) %>
+      </ol>
+    </section>
+
+    <section class="block split">
+      <div>
+        <h2 class="reveal"><%= L.interestsTitle %></h2>
+        <p class="block-note"><%= L.interestsNote %></p>
+      </div>
+      <ul class="interest-list"><% L.interests.forEach(x => { %><li><%= x %></li><% }) %></ul>
+    </section>
+
+    <% if (focus.length) { %>
+    <section class="block">
+      <h2 class="reveal"><%= L.focusTitle %></h2>
+      <div class="feat-rows" style="margin-top:0">
+        <% focus.forEach(p => { %>
+          <a class="feat-row" href="<%= routeFor('projects', locale) + '/' + p.slug %>">
+            <span class="feat-row-meta"><span><%= p.category %></span><span class="status s-<%= p.stage %>"><%= statusOf(p) %></span></span>
+            <span class="feat-row-main"><span class="feat-title"><%= p.title %></span><% if (p.summary) { %><span class="feat-text"><%= p.summary %></span><% } %></span>
+            <span class="feat-row-tech"><% (p.technologies || []).slice(0, 3).forEach(x => { %><span><%= x %></span><% }) %></span>
+            <svg class="feat-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        <% }) %>
+      </div>
+    </section>
+    <% } %>
+
+    <section class="block" style="padding-bottom:clamp(80px,12vh,140px)">
+      <h2 class="reveal"><%= L.detailsTitle %></h2>
+      <dl class="details-grid">
+        <% if (education.length) { %>
+          <div><dt><%= L.edu %></dt><dd><% education.forEach(e => { %><span class="d-line"><b><%= e.institution %></b><span><%= [e.program, e.startYear ? (e.startYear + (e.endYear ? '–' + e.endYear : '')) : ''].filter(Boolean).join(', ') %></span></span><% }) %></dd></div>
+        <% } %>
+        <% if (profile.location) { %><div><dt><%= L.loc %></dt><dd><%= profile.location %></dd></div><% } %>
+        <% if (profile.languages && profile.languages.length) { %><div><dt><%= L.langs %></dt><dd><%= profile.languages.map(l => l.level ? l.name + ' (' + l.level + ')' : l.name).join(', ') %></dd></div><% } %>
+        <div><dt><%= L.links %></dt><dd class="d-links">
+          <a class="link-draw" href="<%= site.githubUrl || 'https://github.com/yunusemretom' %>" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="link-draw" href="<%= site.linkedinUrl || 'https://www.linkedin.com/in/yunusemretom' %>" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a class="link-draw" href="https://www.youtube.com/@yunusemretom" target="_blank" rel="noopener noreferrer">YouTube</a>
+          <% if (profile.cvUrl) { %><a class="link-draw" href="<%= profile.cvUrl %>" target="_blank" rel="noopener noreferrer" download>CV</a><% } %>
+        </dd></div>
+      </dl>
+    </section>
+  </div>
+</main>
+<%- include('../partials/v3-footer') %>
+</body>
+</html>
