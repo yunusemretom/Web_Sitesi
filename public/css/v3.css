@@ -630,11 +630,10 @@ a.channel:hover svg { transform: translate(3px, -3px); stroke: var(--c-signal); 
 .v3-nav.is-hidden { transform: translateY(-100%); }
 .v3-nav .wrap { display: grid; grid-template-columns: 1fr auto 1fr; }
 .brand-mark {
-  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 7px;
-  border: 1px solid var(--c-line-strong); font: 600 11.5px/1 var(--f-mono); letter-spacing: .04em; color: var(--c-ink);
-  transition: border-color .25s, color .25s;
+  display: block; width: auto; height: 26px; flex: none;
+  transition: transform .3s var(--ease), filter .3s var(--ease);
 }
-.wordmark:hover .brand-mark { border-color: var(--c-signal); color: var(--c-signal); }
+.wordmark:hover .brand-mark { transform: translateY(-1px); filter: drop-shadow(0 0 10px rgba(var(--c-signal-rgb), .35)); }
 .brand-name { font: 600 15px/1 var(--f-display); letter-spacing: -0.02em; }
 .v3-nav nav a { position: relative; font-size: 14px; color: var(--c-muted); background: none !important; }
 .v3-nav nav a:hover { color: var(--c-ink); }
@@ -931,3 +930,6 @@ a.channel:hover svg { transform: translate(3px, -3px); stroke: var(--c-signal); 
 .fields { overflow-x: clip; }
 @media (max-width: 860px) { .field::before { inset: 0 -8px; } }
 .close h2 { font-size: clamp(2rem, 8vw, 7.5rem); hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+
+.v3-footer .brand-mark { height: 30px; }
+@media (max-width: 400px) { .brand-mark { height: 28px; } }

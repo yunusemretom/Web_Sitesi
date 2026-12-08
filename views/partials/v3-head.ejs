@@ -20,13 +20,14 @@
   const hDesc = hPost ? (hPost.seoDescription || hPost.excerpt || pageDescriptions.blog)
     : hProject ? (hProject.summary || pageDescriptions.projects)
     : (pageDescriptions[page] || t.siteDescription);
-  const hImage = (hPost && hPost.coverImageUrl) || (hProject && hProject.coverImageUrl) || (SITE_URL + '/imgs/profile.png');
+  const hImage = (hPost && hPost.coverImageUrl) || (hProject && hProject.coverImageUrl) || (SITE_URL + '/imgs/og-image.png');
   const canonical = SITE_URL + pathFor(locale);
   let jsonLd = null;
   if (page === 'home') {
     jsonLd = { '@context': 'https://schema.org', '@type': 'Person', name: 'Yunus Emre Tom', url: SITE_URL + '/' + locale,
       jobTitle: hTr ? 'Bilgisayar Mühendisliği Öğrencisi' : 'Computer Engineering Student',
       alumniOf: { '@type': 'CollegeOrUniversity', name: 'Ankara Yıldırım Beyazıt Üniversitesi' },
+      image: SITE_URL + '/imgs/logo-512.png',
       sameAs: ['https://github.com/yunusemretom', 'https://www.linkedin.com/in/yunusemretom', 'https://www.youtube.com/@yunusemretom'] };
   } else if (hPost) {
     jsonLd = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: hPost.title, description: hDesc, datePublished: hPost.publishedAt,
@@ -38,6 +39,10 @@
 <script>document.documentElement.classList.add('js')</script>
 <meta name="description" content="<%= hDesc %>">
 <meta name="theme-color" content="#080A0D">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="<%= canonical %>">
 <link rel="alternate" hreflang="tr" href="<%= SITE_URL + pathFor('tr') %>">
 <link rel="alternate" hreflang="en" href="<%= SITE_URL + pathFor('en') %>">
@@ -48,6 +53,7 @@
 <meta property="og:type" content="<%= hPost ? 'article' : 'website' %>">
 <meta property="og:url" content="<%= canonical %>">
 <meta property="og:image" content="<%= hImage %>">
+<% if (hImage.endsWith('/imgs/og-image.png')) { %><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Yunus Emre Tom"><% } %>
 <meta property="og:locale" content="<%= hTr ? 'tr_TR' : 'en_US' %>">
 <meta property="og:locale:alternate" content="<%= hTr ? 'en_US' : 'tr_TR' %>">
 <meta name="twitter:card" content="summary_large_image">
@@ -58,4 +64,4 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/v3.css?v=4.8">
+<link rel="stylesheet" href="/css/v3.css?v=4.9">
