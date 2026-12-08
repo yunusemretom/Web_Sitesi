@@ -1,1 +1,144 @@
-<!doctype html><html lang="<%= locale %>"><head><%- include('../partials/portfolio-head') %><title><%= project.title %> — Yunus Emre Tom</title></head><body class="portfolio-v2"><%- include('../partials/portfolio-nav') %><main class="shell inner-page"><a class="back-link" href="<%= routeFor('projects', locale) %>">← <%= t.backToProjects %></a><p class="eyebrow">PROJECT / <%= project.category || 'ENGINEERING' %></p><h1 class="page-title"><%= project.title %></h1><p class="page-intro"><%= project.summary %></p><section class="detail-panel"><h2><%= locale === 'tr' ? 'Çalışmanın kapsamı' : 'Project overview' %></h2><p><%= project.contribution || project.description || project.summary %></p><% if (project.technologies && project.technologies.length) { %><h3><%= locale === 'tr' ? 'Teknolojiler ve alanlar' : 'Technologies & domains' %></h3><div class="tag-list"><% project.technologies.forEach(tag => { %><span><%= tag %></span><% }) %></div><% } %></section></main><%- include('../partials/portfolio-footer') %></body></html>
+<%
+  const tr = locale === 'tr';
+  const ids = domainIdsForSlug(project);
+  const fieldLabels = domains.filter(d => ids.includes(d.id)).map(d => d.label);
+  const status = (t.projectStatus && t.projectStatus[project.stage]) || '';
+  const gh = project.githubMeta;
+  const updated = gh && gh.updatedAt ? new Date(gh.updatedAt).toLocaleDateString(tr ? 'tr-TR' : 'en-GB', { month: 'long', year: 'numeric' }) : '';
+  const S = tr ? {
+    back: 'Projelere dön', overview: 'Projeye genel bakış', problem: 'Problem', objectives: 'Hedefler', architecture: 'Sistem mimarisi',
+    tech: 'Teknolojiler ve bileşenler', contribution: 'Benim katkım', process: 'Geliştirme süreci', challenges: 'Zorluklar ve çözümler',
+    status: 'Mevcut durum', results: 'Sonuçlar ve öğrenilenler', gallery: 'Galeri', links: 'Bağlantılar',
+    verifyNote: 'Yalnızca kanıtlanmış aşamalar işaretlidir. İşaretsiz bir aşama, henüz yapılmadığı ya da belgelenmediği anlamına gelir.',
+    verifyNone: 'Bu proje için henüz doğrulanmış bir aşama girilmedi.',
+    stages: { designed: 'Tasarlandı', implemented: 'Uygulandı', simulated: 'Simülasyonda doğrulandı', prototyped: 'Prototip üretildi', tested: 'Fiziksel olarak test edildi', completed: 'Tamamlandı' },
+    field: 'Alan', st: 'Durum', lang: 'Ana dil', upd: 'Son güncelleme', github: 'GitHub\'da incele', demo: 'Demoyu aç',
+    next: 'Sıradaki proje', open: 'Görseli büyüt', close: 'Kapat', image: 'görsel'
+  } : {
+    back: 'Back to projects', overview: 'Project overview', problem: 'The problem', objectives: 'Objectives', architecture: 'System architecture',
+    tech: 'Technologies and components', contribution: 'My contribution', process: 'Development process', challenges: 'Challenges and solutions',
+    status: 'Current status', results: 'Results and lessons learned', gallery: 'Gallery', links: 'Links',
+    verifyNote: 'Only verified stages are marked. An unmarked stage has not been done or documented yet.',
+    verifyNone: 'No verified stages have been entered for this project yet.',
+    stages: { designed: 'Designed', implemented: 'Implemented', simulated: 'Validated in simulation', prototyped: 'Prototype built', tested: 'Physically tested', completed: 'Completed' },
+    field: 'Field', st: 'Status', lang: 'Main language', upd: 'Last updated', github: 'View on GitHub', demo: 'Open demo',
+    next: 'Next project', open: 'Enlarge image', close: 'Close', image: 'image'
+  };
+  const overview = (project.description && project.description !== project.summary) ? project.description : project.summary;
+  const showLead = Boolean(project.summary && overview !== project.summary);
+  const verification = project.verification || [];
+  const sections = [
+    ['overview', S.overview, overview],
+    ['problem', S.problem, project.problem],
+    ['objectives', S.objectives, project.objectives && project.objectives.length ? project.objectives : null],
+    ['architecture', S.architecture, project.architecture],
+    ['contribution', S.contribution, project.contribution && project.contribution !== project.description ? project.contribution : null],
+    ['process', S.process, project.process],
+    ['challenges', S.challenges, project.challenges],
+    ['results', S.results, project.results]
+  ].filter(([, , v]) => v && (Array.isArray(v) ? v.length : String(v).trim()));
+  const paras = (text) => String(text).split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+%>
+<!doctype html>
+<html lang="<%= locale %>">
+<head>
+  <%- include('../partials/v3-head') %>
+  <title><%= project.title %> — Yunus Emre Tom</title>
+</head>
+<body class="v3">
+<%- include('../partials/v3-nav') %>
+<main id="main">
+  <header class="page-head">
+    <div class="wrap">
+      <a class="back-link" href="<%= routeFor('projects', locale) %>"><span aria-hidden="true">←</span> <%= S.back %></a>
+      <p class="meta-line"><% if (project.category) { %><span class="accent"><%= project.category %></span><% } %><% if (status) { %><span class="status s-<%= project.stage %>"><%= status %></span><% } %></p>
+      <h1><%= project.title %></h1>
+      <% if (showLead) { %><p class="lead"><%= project.summary %></p><% } %>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="detail-cover" style="view-transition-name: cover-<%= project.slug %>">
+      <% if (project.coverImageUrl) { %>
+        <img src="<%= project.coverImageUrl %>" alt="<%= project.title %>" style="object-position:<%= project.coverObjectPosition || '50% 50%' %>">
+      <% } else { %>
+        <div class="blueprint">
+          <span class="blueprint-name"><%= project.category || (gh && gh.language) || project.title %></span>
+          <span class="blueprint-pins"><% (project.technologies || []).slice(0, 6).forEach(tech => { %><span><%= tech %></span><% }) %></span>
+          <span class="tint" aria-hidden="true"></span><span class="tint" aria-hidden="true"></span>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="detail-grid">
+      <div class="prose detail-prose">
+        <% sections.forEach(([id, title, value]) => { %>
+          <section id="<%= id %>">
+            <h2><%= title %></h2>
+            <% if (Array.isArray(value)) { %><ul class="obj-list"><% value.forEach(x => { %><li><%= x %></li><% }) %></ul>
+            <% } else { paras(value).forEach(para => { %><p><%= para %></p><% }) } %>
+          </section>
+        <% }) %>
+
+        <% if (project.technologies && project.technologies.length) { %>
+          <section id="tech">
+            <h2><%= S.tech %></h2>
+            <div class="chips"><% project.technologies.forEach(tech => { %><span><%= tech %></span><% }) %></div>
+          </section>
+        <% } %>
+
+        <section id="status">
+          <h2><%= S.status %></h2>
+          <% if (status) { %><p><span class="status s-<%= project.stage %>"><%= status %></span></p><% } %>
+          <ol class="verify">
+            <% Object.entries(S.stages).forEach(([key, label]) => { const on = verification.includes(key); %>
+              <li class="<%= on ? 'is-on' : '' %>"><span class="v-dot" aria-hidden="true"></span><span><%= label %></span><span class="sr-only"><%= on ? (tr ? '(doğrulandı)' : '(verified)') : (tr ? '(doğrulanmadı)' : '(not verified)') %></span></li>
+            <% }) %>
+          </ol>
+          <p class="verify-note"><%= verification.length ? S.verifyNote : S.verifyNone %></p>
+        </section>
+      </div>
+
+      <aside class="facts-card" aria-label="<%= tr ? 'Proje bilgileri' : 'Project facts' %>">
+        <dl>
+          <% if (fieldLabels.length) { %><div><dt><%= S.field %></dt><dd><%= fieldLabels.join(', ') %></dd></div><% } %>
+          <% if (status) { %><div><dt><%= S.st %></dt><dd><%= status %></dd></div><% } %>
+          <% if (gh && gh.language) { %><div><dt><%= S.lang %></dt><dd><%= gh.language %></dd></div><% } %>
+          <% if (updated) { %><div><dt><%= S.upd %></dt><dd><%= updated %></dd></div><% } %>
+        </dl>
+        <% if (project.demoUrl) { %><a class="btn btn-primary" href="<%= project.demoUrl %>" target="_blank" rel="noopener noreferrer"><%= S.demo %></a><% } %>
+        <% if (project.repositoryUrl) { %><a class="btn btn-ghost" href="<%= project.repositoryUrl %>" target="_blank" rel="noopener noreferrer"><%= S.github %></a><% } %>
+        <% if (project.links && project.links.length) { %>
+          <ul class="facts-links"><% project.links.forEach(l => { %><li><a class="link-draw" href="<%= l.url %>" target="_blank" rel="noopener noreferrer"><%= l.label || l.url %></a></li><% }) %></ul>
+        <% } %>
+      </aside>
+    </div>
+
+    <% if (project.galleryUrls && project.galleryUrls.length) { %>
+      <section class="block" id="gallery">
+        <h2><%= S.gallery %></h2>
+        <div class="gallery">
+          <% project.galleryUrls.forEach((url, i) => { %>
+            <button class="g-item" type="button" data-lightbox="<%= url %>" aria-label="<%= S.open %>: <%= project.title %>, <%= S.image %> <%= i + 1 %>">
+              <img src="<%= url %>" alt="<%= project.title %>, <%= S.image %> <%= i + 1 %>" loading="lazy">
+            </button>
+          <% }) %>
+        </div>
+      </section>
+      <dialog class="lightbox" aria-label="<%= S.gallery %>">
+        <img alt="">
+        <button class="lb-close" type="button" aria-label="<%= S.close %>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </dialog>
+    <% } %>
+
+    <% if (typeof nextProject !== 'undefined' && nextProject) { %>
+      <a class="next-link" href="<%= routeFor('projects', locale) + '/' + nextProject.slug %>" style="margin-top:clamp(56px,9vh,96px)">
+        <div><small><%= S.next %></small><strong><%= nextProject.title %></strong></div>
+        <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+    <% } %>
+  </div>
+</main>
+<%- include('../partials/v3-footer') %>
+</body>
+</html>

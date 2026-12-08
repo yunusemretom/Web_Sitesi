@@ -1,0 +1,101 @@
+<%
+  // Renders one of the five process screens. Params: i (0-4), tr (bool), extra (class string), active (bool)
+  const files = ['research.md', 'architecture.drawio', 'tracker.py', 'terminal', 'flight_log.ulg'];
+  const lines = (arr) => arr.map((line, n) => '<span class="code-line" style="--l:' + n + '">' + (line || ' ') + '</span>').join('');
+%>
+<div class="screen<%= extra ? ' ' + extra : '' %><%= active ? ' is-active' : '' %>" data-screen="<%= i %>">
+  <div class="screen-bar"><i></i><i></i><i></i><span><%= files[i] %></span></div>
+  <div class="screen-body">
+  <% if (i === 0) { %>
+<pre class="code"><%- lines(tr ? [
+  '<span class="k">#</span> Araştırma notları: hava hedefi takibi',
+  '',
+  '<span class="f">[x]</span> Problem: hareketli hedefi kamerayla bulmak',
+  '<span class="f">[x]</span> YOLOv10 ve RF-DETR: hız / doğruluk',
+  '<span class="f">[x]</span> TensorRT ile gömülü kartta çalışır mı?',
+  '<span class="c">[ ]</span> L1 güdümü mü, görüntü tabanlı PID mi?',
+  '<span class="c">[ ]</span> SITL\'de takip senaryoları',
+  '',
+  '<span class="k">##</span> Kaynaklar',
+  '<span class="c">-</span> PX4 Offboard Control dokümantasyonu',
+  '<span class="c">-</span> RF-DETR makalesi ve deposu',
+  '<span class="c">-</span> NVIDIA TensorRT geliştirici kılavuzu'
+] : [
+  '<span class="k">#</span> Research notes: aerial target tracking',
+  '',
+  '<span class="f">[x]</span> Problem: find a moving target on camera',
+  '<span class="f">[x]</span> YOLOv10 vs RF-DETR: speed / accuracy',
+  '<span class="f">[x]</span> Can TensorRT run it on embedded boards?',
+  '<span class="c">[ ]</span> L1 guidance or image-based PID?',
+  '<span class="c">[ ]</span> Pursuit scenarios in SITL',
+  '',
+  '<span class="k">##</span> References',
+  '<span class="c">-</span> PX4 Offboard Control documentation',
+  '<span class="c">-</span> RF-DETR paper and repository',
+  '<span class="c">-</span> NVIDIA TensorRT developer guide'
+]) %></pre>
+  <% } else if (i === 1) { %>
+    <svg class="sch" viewBox="0 0 600 440" preserveAspectRatio="xMidYMid meet">
+      <% const blocks = tr
+        ? [['Veri', 'kamera, sensör, API', 40], ['İşleme', 'filtre, model', 175], ['Karar', 'kontrol, kural', 310], ['Eylem', 'motor, arayüz', 445]]
+        : [['Input', 'camera, sensor, API', 40], ['Process', 'filter, model', 175], ['Decide', 'control, rules', 310], ['Act', 'motor, UI', 445]]; %>
+      <% blocks.forEach(([name, sub, x], k) => { %>
+        <rect x="<%= x %>" y="150" width="115" height="80" rx="10"/>
+        <text x="<%= x + 57 %>" y="186" text-anchor="middle" style="fill:#E8EBEE;font-size:14px"><%= name %></text>
+        <text x="<%= x + 57 %>" y="206" text-anchor="middle" style="font-size:10px"><%= sub %></text>
+        <% if (k < 3) { %><path class="wire draw" pathLength="1" d="M<%= x + 115 %> 190 H<%= x + 135 %>"/><circle class="dot" cx="<%= x + 135 %>" cy="190" r="3"/><% } %>
+      <% }) %>
+      <rect x="175" y="300" width="250" height="64" rx="10" stroke-dasharray="4 5"/>
+      <text x="300" y="337" text-anchor="middle"><%= tr ? 'kayıt, telemetri, geri bildirim' : 'logging, telemetry, feedback' %></text>
+      <path class="wire draw" pathLength="1" d="M502 230 V332 H425"/>
+      <path class="wire draw" pathLength="1" d="M175 332 H97 V230"/>
+      <rect x="210" y="60" width="180" height="50" rx="10"/>
+      <text x="300" y="90" text-anchor="middle"><%= tr ? 'gereksinimler' : 'requirements' %></text>
+      <path class="wire draw" pathLength="1" d="M300 110 V130 H232 V150"/>
+    </svg>
+  <% } else if (i === 2) { %>
+<pre class="code"><%- lines([
+  '<span class="c"># ' + (tr ? 'tespit + Kalman filtresi + PID ile hedef takibi' : 'target tracking with detection, a Kalman filter and PID') + '</span>',
+  '<span class="k">class</span> <span class="f">TargetTracker</span>:',
+  '    <span class="k">def</span> <span class="f">__init__</span>(self, model, pid, link):',
+  '        self.model, self.pid, self.link = model, pid, link',
+  '        self.kf = <span class="f">KalmanFilter</span>(dim_x=<span class="n">4</span>, dim_z=<span class="n">2</span>)',
+  '',
+  '    <span class="k">def</span> <span class="f">step</span>(self, frame, dt):',
+  '        dets = self.<span class="f">model</span>(frame, conf=<span class="n">0.45</span>)',
+  '        <span class="k">if</span> dets:',
+  '            best = <span class="f">max</span>(dets, key=<span class="k">lambda</span> d: d.conf)',
+  '            self.kf.<span class="f">update</span>(best.center)',
+  '        self.kf.<span class="f">predict</span>(dt)',
+  '',
+  '        err = self.kf.x[:<span class="n">2</span>] - FRAME_CENTER',
+  '        yaw, pitch = self.pid.<span class="f">step</span>(err, dt)',
+  '        self.link.<span class="f">send_rates</span>(yaw, pitch)'
+]) %></pre>
+  <% } else if (i === 3) { %>
+<pre class="code"><%- lines([
+  '<span class="c">$</span> colcon build --packages-select tracker',
+  'Summary: <span class="f">1 package finished</span> [6.8s]',
+  '',
+  '<span class="c">$</span> ros2 launch tracker sim.launch.py world:=runway',
+  '<span class="n">[gazebo]</span>  world "runway" loaded',
+  '<span class="n">[px4]</span>     Ready for takeoff!',
+  '<span class="n">[tracker]</span> engine rfdetr_s.trt (FP16)',
+  '<span class="n">[tracker]</span> target locked, track id 3',
+  '',
+  '<span class="c">$</span> pytest -q tests/',
+  '<span class="f">.............</span>                   [100%]',
+  '<span class="f">13 passed</span> in 2.41s'
+]) %></pre>
+  <% } else { %>
+    <svg class="tele" viewBox="0 0 600 400" preserveAspectRatio="none">
+      <g class="grid"><% for (let k = 0; k < 6; k++) { %><line x1="40" x2="580" y1="<%= 40 + k * 64 %>" y2="<%= 40 + k * 64 %>"/><% } %></g>
+      <path class="sp" d="M40 232 H160 V130 H360 V232 H580"/>
+      <path class="roll draw" pathLength="1" d="M40 232 C90 232 140 233 160 232 C172 150 182 118 200 112 C220 108 232 136 250 132 C270 128 290 131 360 130 C372 210 382 248 400 252 C420 256 432 228 452 232 C480 236 520 231 580 232"/>
+      <path class="pitch draw" pathLength="1" d="M40 300 C80 296 100 306 140 300 C180 294 200 308 240 301 C280 295 300 307 340 300 C380 294 400 306 440 300 C480 295 520 305 580 300"/>
+      <text x="44" y="30">roll (°)</text>
+      <text x="470" y="30" style="fill:#4DA8FF">roll</text><text x="510" y="30" style="fill:#9AA4AE">pitch</text><text x="548" y="30">sp</text>
+    </svg>
+  <% } %>
+  </div>
+</div>

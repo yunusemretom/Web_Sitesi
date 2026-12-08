@@ -1,0 +1,67 @@
+<%
+  const SITE_URL = 'https://www.yunusemretom.me';
+  const hTr = locale === 'tr';
+  const hPost = (typeof post !== 'undefined' && post) ? post : null;
+  const hProject = (typeof project !== 'undefined' && project) ? project : null;
+  const hSuffix = hPost ? '/' + hPost.slug : hProject ? '/' + hProject.slug : '';
+  const pathFor = (l) => routeFor(page, l) + hSuffix;
+  const pageDescriptions = {
+    home: hTr ? 'Yazılım, elektronik, gömülü sistemler ve otonom teknolojilerle fikirleri çalışan sistemlere dönüştüren bilgisayar mühendisliği öğrencisi Yunus Emre Tom.' : 'Yunus Emre Tom, a computer engineering student turning ideas into working systems through software, electronics, embedded development and autonomous technologies.',
+    about: hTr ? 'Yunus Emre Tom\'un mühendislik hikâyesi: model uçaklardan TEKNOFEST İHA takımlarına, gömülü sistemlerden otonom sistemlere.' : 'Yunus Emre Tom\'s engineering story: from model aircraft to TEKNOFEST UAV teams, embedded systems and autonomy.',
+    projects: hTr ? 'İHA, gömülü sistemler, elektronik, robotik, yazılım ve görüntü işleme projelerinden oluşan mühendislik arşivi.' : 'An engineering archive of UAV, embedded, electronics, robotics, software and computer vision projects.',
+    competitions: hTr ? 'Lise ve üniversite dönemindeki TEKNOFEST yarışmaları, takımlar, roller ve sonuçlar.' : 'TEKNOFEST competitions from high school and university: teams, roles and results.',
+    blog: hTr ? 'Gömülü sistemler, İHA, elektronik ve görüntü işleme üzerine teknik yazılar ve mühendislik notları.' : 'Technical articles and engineering notes on embedded systems, UAVs, electronics and computer vision.',
+    contact: hTr ? 'Yunus Emre Tom ile iletişim: e-posta, GitHub ve LinkedIn.' : 'Get in touch with Yunus Emre Tom: email, GitHub and LinkedIn.'
+  };
+  const hTitle = (typeof pageTitle !== 'undefined' && pageTitle) ? pageTitle
+    : hPost ? ((hPost.seoTitle || hPost.title) + ' — Yunus Emre Tom')
+    : hProject ? (hProject.title + ' — Yunus Emre Tom')
+    : (page === 'home' ? t.siteTitle : (t.nav[page] + ' — Yunus Emre Tom'));
+  const hDesc = hPost ? (hPost.seoDescription || hPost.excerpt || pageDescriptions.blog)
+    : hProject ? (hProject.summary || pageDescriptions.projects)
+    : (pageDescriptions[page] || t.siteDescription);
+  const hImage = (hPost && hPost.coverImageUrl) || (hProject && hProject.coverImageUrl) || (SITE_URL + '/imgs/og-image.png');
+  const canonical = SITE_URL + pathFor(locale);
+  let jsonLd = null;
+  if (page === 'home') {
+    jsonLd = { '@context': 'https://schema.org', '@type': 'Person', name: 'Yunus Emre Tom', url: SITE_URL + '/' + locale,
+      jobTitle: hTr ? 'Bilgisayar Mühendisliği Öğrencisi' : 'Computer Engineering Student',
+      alumniOf: { '@type': 'CollegeOrUniversity', name: 'Ankara Yıldırım Beyazıt Üniversitesi' },
+      image: SITE_URL + '/imgs/logo-512.png',
+      sameAs: ['https://github.com/yunusemretom', 'https://www.linkedin.com/in/yunusemretom', 'https://www.youtube.com/@yunusemretom'] };
+  } else if (hPost) {
+    jsonLd = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: hPost.title, description: hDesc, datePublished: hPost.publishedAt,
+      inLanguage: locale, author: { '@type': 'Person', name: 'Yunus Emre Tom', url: SITE_URL }, mainEntityOfPage: canonical, image: hImage };
+  }
+%>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add('js')</script>
+<meta name="description" content="<%= hDesc %>">
+<meta name="theme-color" content="#080A0D">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="<%= canonical %>">
+<link rel="alternate" hreflang="tr" href="<%= SITE_URL + pathFor('tr') %>">
+<link rel="alternate" hreflang="en" href="<%= SITE_URL + pathFor('en') %>">
+<link rel="alternate" hreflang="x-default" href="<%= SITE_URL + pathFor('tr') %>">
+<meta property="og:site_name" content="Yunus Emre Tom">
+<meta property="og:title" content="<%= hTitle %>">
+<meta property="og:description" content="<%= hDesc %>">
+<meta property="og:type" content="<%= hPost ? 'article' : 'website' %>">
+<meta property="og:url" content="<%= canonical %>">
+<meta property="og:image" content="<%= hImage %>">
+<% if (hImage.endsWith('/imgs/og-image.png')) { %><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Yunus Emre Tom"><% } %>
+<meta property="og:locale" content="<%= hTr ? 'tr_TR' : 'en_US' %>">
+<meta property="og:locale:alternate" content="<%= hTr ? 'en_US' : 'tr_TR' %>">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<%= hTitle %>">
+<meta name="twitter:description" content="<%= hDesc %>">
+<meta name="twitter:image" content="<%= hImage %>">
+<% if (jsonLd) { %><script type="application/ld+json"><%- JSON.stringify(jsonLd).replace(/</g, '\\u003c') %></script><% } %>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/v3.css?v=4.9">

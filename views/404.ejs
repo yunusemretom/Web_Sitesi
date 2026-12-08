@@ -1,17 +1,26 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head><%- include('partials/head') %></head>
-<body>
-<%- include('partials/nav') %>
-<main class="page-wrapper" style="display:flex;align-items:center;justify-content:center;min-height:80vh;text-align:center;padding:4rem 2rem;">
-  <div>
-    <div style="font-family:var(--mono);font-size:5rem;color:var(--gold);margin-bottom:1rem;">404</div>
-    <h1 style="font-size:2rem;margin-bottom:1rem;">Sayfa Bulunamadı</h1>
-    <p style="color:var(--text-muted);margin-bottom:2rem;">Aradığın sayfa mevcut değil veya taşındı.</p>
-    <a href="/" class="btn-primary">Ana Sayfaya Dön</a>
-  </div>
+<% const tr = locale === 'tr'; %>
+<!doctype html>
+<html lang="<%= locale %>">
+<head>
+  <%- include('partials/v3-head', { pageTitle: (tr ? 'Sayfa bulunamadı' : 'Page not found') + ' — Yunus Emre Tom' }) %>
+  <meta name="robots" content="noindex">
+  <title><%= tr ? 'Sayfa bulunamadı' : 'Page not found' %> — Yunus Emre Tom</title>
+</head>
+<body class="v3">
+<%- include('partials/v3-nav') %>
+<main id="main">
+  <section class="page-head" style="min-height:62vh;display:grid;align-items:center">
+    <div class="wrap">
+      <p class="hero-label"><span class="live" aria-hidden="true"></span><span>404</span></p>
+      <h1><%= tr ? 'Bu sayfa' : 'This page' %> <span class="soft"><%= tr ? 'bulunamadı.' : 'could not be found.' %></span></h1>
+      <p class="lead"><%= tr ? 'Bağlantı eskimiş ya da adres yanlış yazılmış olabilir. Aşağıdan devam edebilirsin.' : 'The link may be outdated or the address mistyped. You can continue from here.' %></p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="<%= routeFor('home', locale) %>"><%= tr ? 'Ana sayfaya dön' : 'Back to home' %></a>
+        <a class="btn btn-ghost" href="<%= routeFor('projects', locale) %>"><%= tr ? 'Projeleri gör' : 'See projects' %></a>
+      </div>
+    </div>
+  </section>
 </main>
-<%- include('partials/footer') %>
-<script src="/js/main.js"></script>
+<%- include('partials/v3-footer') %>
 </body>
 </html>
